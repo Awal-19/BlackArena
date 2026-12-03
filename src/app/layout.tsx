@@ -27,13 +27,13 @@ export const metadata: Metadata = {
     template: "%s | BLACKARENA",
   },
   description:
-    "Contemporary Ghanaian luxury streetwear engineered in Accra. Shop heavyweight tees, hoodies, two-piece sets, and accessories. Instant guest checkout with MTN MoMo, Telecel Cash, AT Money, or Card.",
+    "Contemporary Ghanaian luxury streetwear engineered in Accra. Shop heavyweight tees and long-sleeve sweatshirts. Instant guest checkout with MTN MoMo, Telecel Cash, AT Money, or Card.",
   keywords: [
     "BlackArena",
     "Ghana streetwear",
     "Accra clothing brand",
     "luxury streetwear Ghana",
-    "heavyweight hoodies Accra",
+    "sweatshirts Accra",
     "graphic tees Ghana",
   ],
   icons: {
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "BLACKARENA — Minimalist Luxury Streetwear",
     description:
-      "Engineered in Accra. Shop tees, hoodies, two-piece sets & accessories in GHS.",
+      "Engineered in Accra. Shop tees and long-sleeve sweatshirts in GHS.",
   },
 };
 

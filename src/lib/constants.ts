@@ -1,4 +1,4 @@
-export type CategoryKey = "tees" | "hoodies" | "sets" | "accessories";
+export type CategoryKey = "tees" | "hoodies";
 
 export interface CategoryInfo {
   slug: CategoryKey;
@@ -13,29 +13,15 @@ export const CATEGORIES: CategoryInfo[] = [
     slug: "tees",
     name: "T-Shirts & Graphic Tees",
     shortName: "Tees",
-    description: "300 GSM heavyweight boxy tees engineered for Accra heat and sharp structure.",
-    heroImage: "/images/look-6.jpg",
+    description: "Heavyweight boxy graphic tees engineered for Accra heat and sharp structure.",
+    heroImage: "/products/normal-tee/black-front.jpg",
   },
   {
     slug: "hoodies",
-    name: "Hoodies & Sweatshirts",
-    shortName: "Hoodies",
-    description: "450 GSM French terry silhouettes finished with metallic gold embroidery.",
-    heroImage: "/images/look-3.jpg",
-  },
-  {
-    slug: "sets",
-    name: "Two-Piece Sets & Tracksuits",
-    shortName: "Two-Piece Sets",
-    description: "Coordinated monotone luxury sets built for effortless day-to-night presence.",
-    heroImage: "/images/look-2.jpg",
-  },
-  {
-    slug: "accessories",
-    name: "Caps, Totes & Accessories",
-    shortName: "Accessories",
-    description: "Structured crowns, heavyweight canvas totes, and gold-accented essentials.",
-    heroImage: "/images/look-4.jpg",
+    name: "Long-Sleeve Sweatshirts",
+    shortName: "Sweatshirts",
+    description: "Heavyweight brushed cotton fleece sweatshirts with bold Black Arena artwork.",
+    heroImage: "/products/sweatshirt/black-front.jpg",
   },
 ];
 

@@ -291,12 +291,30 @@ async function main() {
     });
   }
 
-  // Archive any legacy demo products not in the 7-product catalog
+  // Remove any legacy/demo products not in the 7-product catalog (archive if referenced by existing orders)
   const activeSlugs = SEED_PRODUCTS.map((p) => p.slug);
-  await prisma.product.updateMany({
+  const extraProducts = await prisma.product.findMany({
     where: { slug: { notIn: activeSlugs } },
-    data: { isArchived: true, isFeatured: false, isNewArrival: false },
+    select: { id: true, _count: { select: { orderItems: true } } },
   });
+  const deletableIds = extraProducts
+    .filter((p) => p._count.orderItems === 0)
+    .map((p) => p.id);
+  const archivableIds = extraProducts
+    .filter((p) => p._count.orderItems > 0)
+    .map((p) => p.id);
+
+  if (deletableIds.length > 0) {
+    await prisma.product.deleteMany({
+      where: { id: { in: deletableIds } },
+    });
+  }
+  if (archivableIds.length > 0) {
+    await prisma.product.updateMany({
+      where: { id: { in: archivableIds } },
+      data: { isArchived: true, isFeatured: false, isNewArrival: false },
+    });
+  }
 
   for (const item of SEED_PRODUCTS) {
     const upserted = await prisma.product.upsert({
