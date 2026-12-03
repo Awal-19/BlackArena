@@ -1,0 +1,58 @@
+import bcrypt from "bcryptjs";
+import crypto from "crypto";
+import { cookies } from "next/headers";
+import type { NextRequest } from "next/server";
+import {
+  ADMIN_COOKIE_MAX_AGE,
+  ADMIN_COOKIE_NAME,
+  signAdminSessionToken,
+  verifyAdminSessionToken,
+} from "./auth-edge";
+
+export {
+  ADMIN_COOKIE_MAX_AGE,
+  ADMIN_COOKIE_NAME,
+  signAdminSessionToken,
+  verifyAdminSessionToken,
+};
+
+export async function verifyAdminCredentials(
+  email: string,
+  password: string
+): Promise<boolean> {
+  const expectedEmail = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
+  const passwordHash = process.env.ADMIN_PASSWORD_HASH ?? "";
+
+  if (!expectedEmail || !passwordHash) {
+    return false;
+  }
+
+  const inputEmail = email.trim().toLowerCase();
+  const emailMatch =
+    inputEmail.length === expectedEmail.length &&
+    crypto.timingSafeEqual(
+      Buffer.from(inputEmail, "utf8"),
+      Buffer.from(expectedEmail, "utf8")
+    );
+
+  const passwordMatch = await bcrypt
+    .compare(password, passwordHash)
+    .catch(() => false);
+
+  return emailMatch && passwordMatch;
+}
+
+export async function getAdminSessionFromRequest(
+  request: NextRequest
+): Promise<{ email: string } | null> {
+  const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  return verifyAdminSessionToken(token);
+}
+
+export async function getAdminSessionFromCookies(): Promise<{
+  email: string;
+} | null> {
+  const store = await cookies();
+  const token = store.get(ADMIN_COOKIE_NAME)?.value;
+  return verifyAdminSessionToken(token);
+}
