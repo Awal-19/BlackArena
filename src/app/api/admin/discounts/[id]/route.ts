@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getAdminSessionFromRequest } from "@/lib/auth";
-import { jsonError } from "@/lib/api-response";
+import { jsonError, zodValidationError } from "@/lib/api-response";
+
+const patchDiscountSchema = z.object({
+  active: z.boolean().optional(),
+});
 
 export async function PATCH(
   request: NextRequest,
@@ -14,14 +19,22 @@ export async function PATCH(
 
   const { id } = await context.params;
   const body = await request.json().catch(() => null);
-  const active = typeof body?.active === "boolean" ? body.active : undefined;
+  const parsed = patchDiscountSchema.safeParse(body);
+  if (!parsed.success) {
+    return zodValidationError(parsed.error);
+  }
 
-  const updated = await prisma.discountCode.update({
-    where: { id },
-    data: { ...(active !== undefined ? { active } : {}) },
-  });
-
-  return NextResponse.json({ data: updated });
+  try {
+    const updated = await prisma.discountCode.update({
+      where: { id },
+      data: {
+        ...(parsed.data.active !== undefined ? { active: parsed.data.active } : {}),
+      },
+    });
+    return NextResponse.json({ data: updated });
+  } catch {
+    return jsonError("NOT_FOUND", "Discount code not found.", 404);
+  }
 }
 
 export async function DELETE(
@@ -34,6 +47,10 @@ export async function DELETE(
   }
 
   const { id } = await context.params;
-  await prisma.discountCode.delete({ where: { id } });
-  return NextResponse.json({ deleted: true });
+  try {
+    await prisma.discountCode.delete({ where: { id } });
+    return NextResponse.json({ deleted: true });
+  } catch {
+    return jsonError("NOT_FOUND", "Discount code not found.", 404);
+  }
 }

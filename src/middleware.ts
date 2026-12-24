@@ -4,18 +4,19 @@ import { ADMIN_COOKIE_NAME, verifyAdminSessionToken } from "./lib/auth-edge";
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // 1. Cross-Origin mutation protection for API routes (excluding server-to-server Paystack webhook)
+  // 1. Cross-Origin mutation protection (Origin / Referer check) for API routes
   if (
     pathname.startsWith("/api/") &&
-    !pathname.startsWith("/api/webhooks/") &&
     ["POST", "PUT", "PATCH", "DELETE"].includes(request.method)
   ) {
     const origin = request.headers.get("origin");
+    const referer = request.headers.get("referer");
     const host = request.headers.get("host");
-    if (origin && host) {
+    const sourceUrl = origin || referer;
+    if (sourceUrl && host) {
       try {
-        const originHost = new URL(origin).host;
-        if (originHost !== host) {
+        const sourceHost = new URL(sourceUrl).host;
+        if (sourceHost !== host) {
           return NextResponse.json(
             {
               error: {
@@ -31,7 +32,7 @@ export async function middleware(request: NextRequest) {
           {
             error: {
               code: "FORBIDDEN_ORIGIN",
-              message: "Invalid Origin header.",
+              message: "Invalid Origin or Referer header.",
             },
           },
           { status: 403 }

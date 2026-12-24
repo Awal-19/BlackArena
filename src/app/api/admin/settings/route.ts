@@ -1,8 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getAdminSessionFromRequest } from "@/lib/auth";
-import { jsonError } from "@/lib/api-response";
+import { jsonError, zodValidationError } from "@/lib/api-response";
 import { getActiveShippingMethods } from "@/lib/shipping";
+
+const shippingMethodSchema = z.object({
+  id: z.string().trim().min(1).max(40),
+  label: z.string().trim().min(1).max(100),
+  description: z.string().trim().max(300).optional().default(""),
+  feePesewas: z.number().int().min(0).max(1_000_000),
+  enabled: z.boolean().default(true),
+});
+
+const patchSettingsSchema = z.object({
+  shippingMethods: z.array(shippingMethodSchema).max(20).optional(),
+});
 
 export async function GET(request: NextRequest) {
   const session = await getAdminSessionFromRequest(request);
@@ -21,13 +34,18 @@ export async function PATCH(request: NextRequest) {
   }
 
   const body = await request.json().catch(() => null);
-  if (Array.isArray(body?.shippingMethods)) {
+  const parsed = patchSettingsSchema.safeParse(body);
+  if (!parsed.success) {
+    return zodValidationError(parsed.error);
+  }
+
+  if (parsed.data.shippingMethods) {
     await prisma.storeSetting.upsert({
       where: { key: "shipping_methods" },
-      update: { value: JSON.stringify(body.shippingMethods) },
+      update: { value: JSON.stringify(parsed.data.shippingMethods) },
       create: {
         key: "shipping_methods",
-        value: JSON.stringify(body.shippingMethods),
+        value: JSON.stringify(parsed.data.shippingMethods),
       },
     });
   }
