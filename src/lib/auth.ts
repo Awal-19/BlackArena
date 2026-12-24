@@ -20,10 +20,16 @@ export async function verifyAdminCredentials(
   email: string,
   password: string
 ): Promise<boolean> {
-  const expectedEmail = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
-  const passwordHash = (process.env.ADMIN_PASSWORD_HASH ?? "").trim();
+  const expectedEmail = (process.env.ADMIN_EMAIL ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .toLowerCase();
+  const passwordHash = (process.env.ADMIN_PASSWORD_HASH ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "");
 
   if (!expectedEmail || !passwordHash) {
+    console.error("Admin login error: ADMIN_EMAIL or ADMIN_PASSWORD_HASH is missing.");
     return false;
   }
 
