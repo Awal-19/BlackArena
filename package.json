@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
-    "build:prod": "prisma generate --schema=prisma/schema.postgresql.prisma && prisma migrate deploy --schema=prisma/schema.postgresql.prisma && next build",
+    "build:prod": "prisma generate --schema=prisma/schema.postgresql.prisma && prisma db push --schema=prisma/schema.postgresql.prisma && next build",
     "start": "next start",
     "lint": "next lint",
     "db:generate": "prisma generate",
