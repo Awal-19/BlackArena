@@ -24,9 +24,17 @@ export async function verifyAdminCredentials(
     .trim()
     .replace(/^["']|["']$/g, "")
     .toLowerCase();
-  const passwordHash = (process.env.ADMIN_PASSWORD_HASH ?? "")
+  const rawHash = (process.env.ADMIN_PASSWORD_HASH ?? "")
     .trim()
     .replace(/^["']|["']$/g, "");
+
+  let passwordHash = rawHash;
+  if (passwordHash && !passwordHash.startsWith("$2")) {
+    const decoded = Buffer.from(passwordHash, "base64").toString("utf8").trim();
+    if (/^\$2[aby]\$\d{2}\$.{53}$/.test(decoded)) {
+      passwordHash = decoded;
+    }
+  }
 
   const validBcryptFormat = /^\$2[aby]\$\d{2}\$.{53}$/.test(passwordHash);
 
