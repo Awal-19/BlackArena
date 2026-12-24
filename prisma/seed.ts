@@ -154,13 +154,6 @@ const SEED_PRODUCTS: SeedProduct[] = [
     isNewArrival: false,
     images: [
       {
-        url: "/products/ringer-tee/white-green-front.jpg",
-        publicId: "products/ringer-tee/white-green-front",
-        alt: "Ringer Tee, white / green trim, front",
-        design: "White / Green trim",
-        view: "front",
-      },
-      {
         url: "/products/ringer-tee/black-red-front.jpg",
         publicId: "products/ringer-tee/black-red-front",
         alt: "Ringer Tee, black / red trim, front",
@@ -170,10 +163,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     ],
     variants: buildVariants(
       "RING",
-      [
-        { code: "WHTGRN", design: "White / Green trim", colorHex: "#10B981" },
-        { code: "BLKRED", design: "Black / Red trim", colorHex: "#DC2626" },
-      ],
+      [{ code: "BLKRED", design: "Black / Red trim", colorHex: "#DC2626" }],
       25000
     ),
   },

@@ -171,13 +171,6 @@ export const PRODUCTS: StaticProduct[] = [
     isNewArrival: false,
     images: [
       {
-        url: "/products/ringer-tee/white-green-front.jpg",
-        publicId: "products/ringer-tee/white-green-front",
-        alt: "Ringer Tee, white / green trim, front",
-        design: "White / Green trim",
-        view: "front",
-      },
-      {
         url: "/products/ringer-tee/black-red-front.jpg",
         publicId: "products/ringer-tee/black-red-front",
         alt: "Ringer Tee, black / red trim, front",
@@ -188,10 +181,7 @@ export const PRODUCTS: StaticProduct[] = [
     variants: buildVariants(
       "prod-ringer-tee",
       "RING",
-      [
-        { code: "WGR", design: "White / Green trim", colorHex: "#10B981" },
-        { code: "BRD", design: "Black / Red trim", colorHex: "#DC2626" },
-      ],
+      [{ code: "BRD", design: "Black / Red trim", colorHex: "#DC2626" }],
       25000
     ),
   },
