@@ -122,7 +122,7 @@ export function Footer() {
                 </a>
               </li>
               <li className="text-xs text-ash pt-2">
-                Tel / WhatsApp: 0203147215
+                Tel / WhatsApp: 0544946309
                 <br />
                 Email: offsetarabien@gmail.com
               </li>

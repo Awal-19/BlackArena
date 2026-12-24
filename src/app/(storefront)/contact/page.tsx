@@ -44,7 +44,7 @@ export default function ContactPage() {
               WhatsApp &amp; Phone
             </h2>
             <p className="text-xs text-ash mt-1 leading-relaxed">
-              Call or WhatsApp <strong className="text-alabaster">0203147215</strong> for order tracking, rider updates, and sizing questions.
+              Call or WhatsApp <strong className="text-alabaster">0544946309</strong> for order tracking, rider updates, and sizing questions.
             </p>
           </div>
           <span className="mt-6 text-xs font-bold uppercase tracking-wider text-gold">

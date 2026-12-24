@@ -1,5 +1,5 @@
 export const WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_BRAND_WHATSAPP || "233203147215";
+  process.env.NEXT_PUBLIC_BRAND_WHATSAPP || "233544946309";
 
 export const WHATSAPP_GENERAL_MESSAGE =
   "Hello Black Arena, I have a question.";
