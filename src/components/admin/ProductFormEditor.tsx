@@ -29,7 +29,7 @@ export interface EditableProductInitial {
   name: string;
   slug: string;
   description: string;
-  category: "tees" | "hoodies" | "sets" | "accessories";
+  category: "tees" | "hoodies" | "caps" | "sets" | "accessories";
   basePriceGhs: string;
   isFeatured: boolean;
   isNewArrival: boolean;
@@ -60,7 +60,7 @@ export function ProductFormEditor({
     Boolean(initial?.slug)
   );
   const [category, setCategory] = useState<
-    "tees" | "hoodies" | "sets" | "accessories"
+    "tees" | "hoodies" | "caps" | "sets" | "accessories"
   >(initial?.category ?? "tees");
   const [basePriceGhs, setBasePriceGhs] = useState(
     initial?.basePriceGhs ?? "280.00"
@@ -312,7 +312,7 @@ export function ProductFormEditor({
               value={category}
               onChange={(e) =>
                 setCategory(
-                  e.target.value as "tees" | "hoodies" | "sets" | "accessories"
+                  e.target.value as "tees" | "hoodies" | "caps" | "sets" | "accessories"
                 )
               }
               className="w-full min-h-[44px] px-3 bg-obsidian border border-borderline text-alabaster focus:outline-none focus:border-gold"

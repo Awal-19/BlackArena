@@ -115,6 +115,14 @@ export function ProductDetailClient({
     return PRODUCT_SIZES.filter((s) => present.has(s));
   }, [product.variants]);
 
+  const isOneSizeOnly = sizes.length === 1 && sizes[0] === "ONE_SIZE";
+
+  useEffect(() => {
+    if (isOneSizeOnly) {
+      setSelectedSize("ONE_SIZE");
+    }
+  }, [isOneSizeOnly]);
+
   // Currently matched variant ONLY when BOTH design AND size are selected
   const selectedVariant = useMemo(() => {
     if (!selectedDesign || !selectedSize) return null;
@@ -401,7 +409,8 @@ export function ProductDetailClient({
             )}
           </div>
 
-          {/* 2. Size Selector */}
+          {/* 2. Size Selector (hidden for one-size-only items such as caps) */}
+          {!isOneSizeOnly && (
           <div className="py-5 border-b border-borderline">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold uppercase tracking-wider text-alabaster">
@@ -449,6 +458,7 @@ export function ProductDetailClient({
               })}
             </div>
           </div>
+          )}
 
           {/* 3. Quantity & Add to Cart CTA */}
           <div className="py-6 space-y-4">

@@ -225,7 +225,7 @@ export function OrderConfirmationClient({
               <div>
                 <p className="font-medium text-alabaster">{item.productName}</p>
                 <p className="text-xs text-ash mt-0.5">
-                  Size: {item.size} &bull; Design: {item.design} &times;{" "}
+                  Size: {item.size === "ONE_SIZE" ? "One size" : item.size} &bull; Design: {item.design} &times;{" "}
                   {item.quantity}
                 </p>
               </div>

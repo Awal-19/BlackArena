@@ -158,7 +158,7 @@ export default function CartPage() {
                       </div>
 
                       <p className="text-xs text-ash mt-1">
-                        Size: <span className="text-alabaster font-medium">{item.size}</span>{" "}
+                        Size: <span className="text-alabaster font-medium">{item.size === "ONE_SIZE" ? "One size" : item.size}</span>{" "}
                         &bull; Design:{" "}
                         <span className="text-alabaster font-medium">{item.design}</span>
                       </p>

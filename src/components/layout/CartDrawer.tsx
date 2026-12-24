@@ -115,7 +115,7 @@ export function CartDrawer() {
                       </button>
                     </div>
                     <p className="text-xs text-ash mt-0.5">
-                      Size: <span className="text-alabaster">{item.size}</span> &bull;{" "}
+                      Size: <span className="text-alabaster">{item.size === "ONE_SIZE" ? "One size" : item.size}</span> &bull;{" "}
                       <span>{item.design}</span>
                     </p>
                   </div>

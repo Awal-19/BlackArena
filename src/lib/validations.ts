@@ -9,7 +9,7 @@ import {
 import { isValidGhanaPhone, normalizeGhanaPhone } from "./phone";
 import { sanitizeMultilineText, sanitizeText } from "./sanitize";
 
-const categoryCodes = CATEGORIES.map((c) => c.slug) as ["tees", "hoodies"];
+const categoryCodes = CATEGORIES.map((c) => c.slug) as ["tees", "hoodies", "caps"];
 const regionCodes = GHANA_REGIONS.map((r) => r.code) as [
   (typeof GHANA_REGIONS)[number]["code"],
   ...(typeof GHANA_REGIONS)[number]["code"][],

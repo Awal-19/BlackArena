@@ -84,11 +84,16 @@ export function ProductCard({
             {formatGhs(product.basePricePesewas)}
           </span>
 
-          {product.availableDesigns && product.availableDesigns.length > 1 && (
+          {product.availableDesigns && product.availableDesigns.length > 1 ? (
             <span className="text-[11px] text-ash font-medium">
               {product.availableDesigns.length} colours
             </span>
-          )}
+          ) : product.category === "caps" &&
+            product.availableDesigns?.[0]?.design ? (
+            <span className="text-[11px] text-ash font-medium">
+              {product.availableDesigns[0].design}
+            </span>
+          ) : null}
         </div>
       </div>
     </Link>

@@ -269,10 +269,92 @@ const SEED_PRODUCTS: SeedProduct[] = [
       25000
     ),
   },
+  {
+    name: "Tracksuit",
+    slug: "tracksuit",
+    description:
+      "Black tracksuit set (hooded jacket and wide-leg pants) with olive floral panels, white piping, 99 print and the Black Arena logo.",
+    category: "hoodies",
+    basePricePesewas: 50000, // GH₵500
+    isFeatured: true,
+    isNewArrival: true,
+    images: [
+      {
+        url: "/products/tracksuit/black-front.jpg",
+        publicId: "products/tracksuit/black-front",
+        alt: "Black Arena Tracksuit set, front and back views of black hooded jacket and wide-leg pants with olive floral panels and white piping",
+        design: "Black / Olive Floral",
+        view: "front",
+      },
+    ],
+    variants: buildVariants(
+      "TRK",
+      [{ code: "BLK", design: "Black / Olive Floral", colorHex: "#0A0A0A" }],
+      50000
+    ),
+  },
+  {
+    name: "Normal Cap",
+    slug: "normal-cap-cream-green",
+    description:
+      "Cream snapback with green flat brim and black embroidered BLACK ARENA lettering with yellow outline.",
+    category: "caps",
+    basePricePesewas: 15000, // GH₵150
+    isFeatured: true,
+    isNewArrival: true,
+    images: [
+      {
+        url: "/products/normal-cap-cream-green/front.jpg",
+        publicId: "products/normal-cap-cream-green/front",
+        alt: "Black Arena Normal Cap in cream crown with green flat brim and black embroidered lettering",
+        design: "Cream/Green",
+        view: "front",
+      },
+    ],
+    variants: [
+      {
+        sku: "BA-CAP-CRGR-OS",
+        size: "ONE_SIZE",
+        design: "Cream/Green",
+        colorHex: "#F5F2EB",
+        pricePesewas: 15000,
+        stock: null,
+      },
+    ],
+  },
+  {
+    name: "Normal Cap",
+    slug: "normal-cap-green-yellow",
+    description:
+      "Dark green snapback with yellow flat brim and yellow embroidered BLACK ARENA lettering.",
+    category: "caps",
+    basePricePesewas: 15000, // GH₵150
+    isFeatured: true,
+    isNewArrival: true,
+    images: [
+      {
+        url: "/products/normal-cap-green-yellow/front.jpg",
+        publicId: "products/normal-cap-green-yellow/front",
+        alt: "Black Arena Normal Cap in dark green crown with yellow flat brim and yellow embroidered lettering",
+        design: "Green/Yellow",
+        view: "front",
+      },
+    ],
+    variants: [
+      {
+        sku: "BA-CAP-GRYL-OS",
+        size: "ONE_SIZE",
+        design: "Green/Yellow",
+        colorHex: "#1B4332",
+        pricePesewas: 15000,
+        stock: null,
+      },
+    ],
+  },
 ];
 
 async function main() {
-  console.log("Seeding Black Arena catalog (7 products) + store settings...");
+  console.log("Seeding Black Arena catalog (10 products) + store settings...");
 
   // Default configurable store settings
   const defaultSettings: Record<string, string> = {
@@ -367,7 +449,7 @@ async function main() {
     }
   }
 
-  console.log("Seed complete: 7 Black Arena products & store settings ready.");
+  console.log("Seed complete: 10 Black Arena products & store settings ready.");
 }
 
 main()

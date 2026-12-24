@@ -460,7 +460,7 @@ export default function CheckoutPage() {
                         {item.productName}
                       </p>
                       <p className="text-ash">
-                        {item.design} / {item.size}
+                        {item.design} / {item.size === "ONE_SIZE" ? "One size" : item.size}
                       </p>
                     </div>
                     <span className="font-semibold text-alabaster shrink-0">

@@ -1,4 +1,4 @@
-export type CategoryKey = "tees" | "hoodies";
+export type CategoryKey = "tees" | "hoodies" | "caps";
 
 export interface CategoryInfo {
   slug: CategoryKey;
@@ -18,10 +18,17 @@ export const CATEGORIES: CategoryInfo[] = [
   },
   {
     slug: "hoodies",
-    name: "Long-Sleeve Sweatshirts",
-    shortName: "Sweatshirts",
-    description: "Heavyweight brushed cotton fleece sweatshirts with bold Black Arena artwork.",
+    name: "Hoodies & Sweatshirts",
+    shortName: "Hoodies",
+    description: "Heavyweight brushed cotton fleece sweatshirts, hoodies, and tracksuits with bold Black Arena artwork.",
     heroImage: "/products/sweatshirt/black-front.jpg",
+  },
+  {
+    slug: "caps",
+    name: "Caps & Headwear",
+    shortName: "Caps",
+    description: "Structured snapback caps with bold embroidered Black Arena lettering.",
+    heroImage: "/products/normal-cap-cream-green/front.jpg",
   },
 ];
 
