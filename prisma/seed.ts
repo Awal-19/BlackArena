@@ -120,40 +120,6 @@ const SEED_PRODUCTS: SeedProduct[] = [
     ),
   },
   {
-    name: "Space Tee",
-    slug: "space-tee",
-    description:
-      "Outta Space graphic tee featuring planetary Black Arena artwork on breathable heavyweight combed cotton.",
-    category: "tees",
-    basePricePesewas: 25000, // GH₵250
-    isFeatured: true,
-    isNewArrival: false,
-    images: [
-      {
-        url: "/products/space-tee/black-front.jpg",
-        publicId: "products/space-tee/black-front",
-        alt: "Space Tee, black, front",
-        design: "Black",
-        view: "front",
-      },
-      {
-        url: "/products/space-tee/white-front.jpg",
-        publicId: "products/space-tee/white-front",
-        alt: "Space Tee, white, front",
-        design: "White",
-        view: "front",
-      },
-    ],
-    variants: buildVariants(
-      "SPACE",
-      [
-        { code: "BLK", design: "Black", colorHex: "#0A0A0A" },
-        { code: "WHT", design: "White", colorHex: "#F0F9FF" },
-      ],
-      25000
-    ),
-  },
-  {
     name: "Normal Tee – Astronaut",
     slug: "normal-tee-astronaut",
     description:
@@ -354,7 +320,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
 ];
 
 async function main() {
-  console.log("Seeding Black Arena catalog (10 products) + store settings...");
+  console.log("Seeding Black Arena catalog (9 products) + store settings...");
 
   // Default configurable store settings
   const defaultSettings: Record<string, string> = {
@@ -449,7 +415,7 @@ async function main() {
     }
   }
 
-  console.log("Seed complete: 10 Black Arena products & store settings ready.");
+  console.log("Seed complete: 9 Black Arena products & store settings ready.");
 }
 
 main()

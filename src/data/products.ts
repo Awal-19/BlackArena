@@ -134,42 +134,6 @@ export const PRODUCTS: StaticProduct[] = [
     ),
   },
   {
-    id: "prod-space-tee",
-    name: "Space Tee",
-    slug: "space-tee",
-    description:
-      "Outta Space graphic tee featuring planetary Black Arena artwork on breathable heavyweight combed cotton.",
-    category: "tees",
-    basePricePesewas: 25000,
-    isFeatured: true,
-    isNewArrival: false,
-    images: [
-      {
-        url: "/products/space-tee/black-front.jpg",
-        publicId: "products/space-tee/black-front",
-        alt: "Space Tee, black, front",
-        design: "Black",
-        view: "front",
-      },
-      {
-        url: "/products/space-tee/white-front.jpg",
-        publicId: "products/space-tee/white-front",
-        alt: "Space Tee, white, front",
-        design: "White",
-        view: "front",
-      },
-    ],
-    variants: buildVariants(
-      "prod-space-tee",
-      "SPACE",
-      [
-        { code: "BLK", design: "Black", colorHex: "#0A0A0A" },
-        { code: "WHT", design: "White", colorHex: "#F0F9FF" },
-      ],
-      25000
-    ),
-  },
-  {
     id: "prod-normal-tee-astronaut",
     name: "Normal Tee – Astronaut",
     slug: "normal-tee-astronaut",
