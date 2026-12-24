@@ -84,7 +84,7 @@ model Product {
   basePricePesewas Int
   images           Json
   isFeatured       Boolean          @default(false)
-  isNewArrival     Boolean          @default(true)
+  isNewArrival     Boolean          @default(false)
   isArchived       Boolean          @default(false)
   createdAt        DateTime         @default(now()) @db.Timestamptz(6)
   updatedAt        DateTime         @updatedAt @db.Timestamptz(6)

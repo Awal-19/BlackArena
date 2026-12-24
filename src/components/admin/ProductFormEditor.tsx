@@ -68,7 +68,7 @@ export function ProductFormEditor({
   const [description, setDescription] = useState(initial?.description ?? "");
   const [isFeatured, setIsFeatured] = useState(initial?.isFeatured ?? false);
   const [isNewArrival, setIsNewArrival] = useState(
-    initial?.isNewArrival ?? true
+    initial?.isNewArrival ?? false
   );
   const [isArchived, setIsArchived] = useState(initial?.isArchived ?? false);
 
@@ -373,7 +373,7 @@ export function ProductFormEditor({
               onChange={(e) => setIsNewArrival(e.target.checked)}
               className="accent-gold w-4 h-4"
             />
-            <span>New Arrival Badge</span>
+            <span>NEW DROP Badge</span>
           </label>
 
           <label className="inline-flex items-center gap-2 cursor-pointer">

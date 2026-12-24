@@ -70,7 +70,7 @@ export const PRODUCTS: StaticProduct[] = [
     category: "tees",
     basePricePesewas: 25000,
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/normal-tee/black-front.jpg",
@@ -106,7 +106,7 @@ export const PRODUCTS: StaticProduct[] = [
     category: "hoodies",
     basePricePesewas: 30000,
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/sweatshirt/black-front.jpg",
@@ -142,7 +142,7 @@ export const PRODUCTS: StaticProduct[] = [
     category: "tees",
     basePricePesewas: 25000,
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/space-tee/black-front.jpg",
@@ -178,7 +178,7 @@ export const PRODUCTS: StaticProduct[] = [
     category: "tees",
     basePricePesewas: 25000,
     isFeatured: false,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/normal-tee-astronaut/black-front.jpg",
@@ -204,7 +204,7 @@ export const PRODUCTS: StaticProduct[] = [
     category: "tees",
     basePricePesewas: 25000,
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/ringer-tee/white-green-front.jpg",
@@ -240,7 +240,7 @@ export const PRODUCTS: StaticProduct[] = [
     category: "tees",
     basePricePesewas: 25000,
     isFeatured: false,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/normal-tee-angel/black-front.jpg",
@@ -276,7 +276,7 @@ export const PRODUCTS: StaticProduct[] = [
     category: "tees",
     basePricePesewas: 25000,
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/acidic-wash-tee/black-front.jpg",
@@ -302,7 +302,7 @@ export const PRODUCTS: StaticProduct[] = [
     category: "hoodies",
     basePricePesewas: 50000,
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/tracksuit/black-front.jpg",
@@ -328,7 +328,7 @@ export const PRODUCTS: StaticProduct[] = [
     category: "caps",
     basePricePesewas: 15000,
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/normal-cap-cream-green/front.jpg",
@@ -360,7 +360,7 @@ export const PRODUCTS: StaticProduct[] = [
     category: "caps",
     basePricePesewas: 15000,
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/normal-cap-green-yellow/front.jpg",
@@ -416,7 +416,9 @@ export function getFeaturedProducts(limit = 4): ProductCardData[] {
 }
 
 export function getNewArrivals(limit = 8): ProductCardData[] {
-  return PRODUCTS.filter((p) => p.isNewArrival).slice(0, limit).map(toProductCardData);
+  const marked = PRODUCTS.filter((p) => p.isNewArrival);
+  const source = marked.length > 0 ? marked : PRODUCTS;
+  return source.slice(0, limit).map(toProductCardData);
 }
 
 export function getProductBySlug(slug: string): StaticProduct | undefined {

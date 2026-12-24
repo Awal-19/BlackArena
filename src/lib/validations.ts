@@ -76,7 +76,7 @@ export const adminProductSchema = z.object({
   category: z.enum(categoryCodes),
   basePricePesewas: z.number().int().min(100, "Base price must be at least GHS 1.00."),
   isFeatured: z.boolean().default(false),
-  isNewArrival: z.boolean().default(true),
+  isNewArrival: z.boolean().default(false),
   isArchived: z.boolean().default(false),
   images: z.array(productImageSchema).min(1, "Upload at least one product image."),
   variants: z

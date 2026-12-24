@@ -58,11 +58,17 @@ export function ProductCard({
         )}
 
         {/* Badges */}
-        {soldOut && (
+        {(soldOut || product.isNewArrival) && (
           <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5">
-            <span className="px-2 py-0.5 bg-obsidian/90 border border-borderline text-[10px] font-bold uppercase tracking-widest text-ash">
-              Sold out
-            </span>
+            {soldOut ? (
+              <span className="px-2 py-0.5 bg-obsidian/90 border border-borderline text-[10px] font-bold uppercase tracking-widest text-ash">
+                Sold out
+              </span>
+            ) : (
+              <span className="px-2 py-0.5 bg-obsidian/90 border border-crimson-light/70 text-[10px] font-bold uppercase tracking-widest text-crimson-light">
+                New Drop
+              </span>
+            )}
           </div>
         )}
       </div>

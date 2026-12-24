@@ -59,7 +59,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     category: "tees",
     basePricePesewas: 25000, // GH₵250
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/normal-tee/black-front.jpg",
@@ -93,7 +93,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     category: "hoodies",
     basePricePesewas: 30000, // GH₵300
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/sweatshirt/black-front.jpg",
@@ -127,7 +127,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     category: "tees",
     basePricePesewas: 25000, // GH₵250
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/space-tee/black-front.jpg",
@@ -161,7 +161,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     category: "tees",
     basePricePesewas: 25000, // GH₵250
     isFeatured: false,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/normal-tee-astronaut/black-front.jpg",
@@ -185,7 +185,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     category: "tees",
     basePricePesewas: 25000, // GH₵250
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/ringer-tee/white-green-front.jpg",
@@ -219,7 +219,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     category: "tees",
     basePricePesewas: 25000, // GH₵250
     isFeatured: false,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/normal-tee-angel/black-front.jpg",
@@ -253,7 +253,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     category: "tees",
     basePricePesewas: 25000, // GH₵250
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/acidic-wash-tee/black-front.jpg",
@@ -277,7 +277,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     category: "hoodies",
     basePricePesewas: 50000, // GH₵500
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/tracksuit/black-front.jpg",
@@ -301,7 +301,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     category: "caps",
     basePricePesewas: 15000, // GH₵150
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/normal-cap-cream-green/front.jpg",
@@ -330,7 +330,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     category: "caps",
     basePricePesewas: 15000, // GH₵150
     isFeatured: true,
-    isNewArrival: true,
+    isNewArrival: false,
     images: [
       {
         url: "/products/normal-cap-green-yellow/front.jpg",
