@@ -18,7 +18,7 @@ export default function ShippingPolicyPage() {
           Placeholder text — edit before launch. Orders are dispatched from Accra across all 16 regions of Ghana.
         </p>
         <p className="text-sm text-ash leading-relaxed">
-          Delivery fees and estimated transit times are shown at checkout before payment. Our courier may call your provided phone number on arrival.
+          Delivery fees and estimated transit times are confirmed with you directly on WhatsApp before dispatch. Our courier may call your provided phone number on arrival.
         </p>
       </div>
     </div>

@@ -5,7 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { AlertTriangle, ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { PRODUCTS } from "@/data/products";
 import { formatGhs } from "@/lib/pricing";
+import { buildCartOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { WhatsAppIcon } from "@/components/layout/FloatingWhatsAppButton";
 
 export default function CartPage() {
   const {
@@ -18,43 +21,47 @@ export default function CartPage() {
   } = useCart();
 
   const [stockNotice, setStockNotice] = useState<string | null>(null);
-  const [validating, setValidating] = useState(false);
+  const [validating] = useState(false);
 
-  // Validate localStorage cart against live server stock & prices on mount
+  // Validate localStorage cart against static product catalog on mount
   useEffect(() => {
     if (!hydrated || items.length === 0) return;
 
-    let cancelled = false;
-    setValidating(true);
+    const variantMap = new Map(
+      PRODUCTS.flatMap((p) =>
+        p.variants.map((v) => [v.id, { product: p, variant: v }] as const)
+      )
+    );
 
-    fetch("/api/cart/validate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        items: items.map((i) => ({
-          variantId: i.variantId,
-          quantity: i.quantity,
-        })),
-      }),
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data?.items) return;
-        syncFromServerValidation(data.items);
-        if (data.hasAdjustments) {
-          setStockNotice(
-            "One or more items in your bag were updated to reflect real-time stock availability."
-          );
-        }
-      })
-      .catch(() => null)
-      .finally(() => {
-        if (!cancelled) setValidating(false);
-      });
+    let hasAdjustments = false;
+    const validated = items.map((item) => {
+      const match = variantMap.get(item.variantId);
+      if (!match) {
+        hasAdjustments = true;
+        return {
+          variantId: item.variantId,
+          unitPricePesewas: item.unitPricePesewas,
+          availableStock: 0,
+          adjustedQuantity: 0,
+          status: "UNAVAILABLE" as const,
+        };
+      }
+      const { variant } = match;
+      return {
+        variantId: variant.id,
+        unitPricePesewas: variant.pricePesewas,
+        availableStock: variant.stock === null ? 9999 : variant.stock,
+        adjustedQuantity: item.quantity,
+        status: "AVAILABLE" as const,
+      };
+    });
 
-    return () => {
-      cancelled = true;
-    };
+    syncFromServerValidation(validated);
+    if (hasAdjustments) {
+      setStockNotice(
+        "One or more items in your order list were updated to match the current catalog."
+      );
+    }
     // Run once upon hydration
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated]);
@@ -168,7 +175,7 @@ export default function CartPage() {
 
                       {soldOut && (
                         <p className="text-xs font-semibold text-red-400 mt-2">
-                          Sold out — please remove this item to proceed to checkout.
+                          Sold out — please remove this item to proceed.
                         </p>
                       )}
                     </div>
@@ -229,7 +236,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex items-center justify-between text-xs text-ash">
                   <span>Delivery (Ghana)</span>
-                  <span>GHS 35 Accra / GHS 60 Regions</span>
+                  <span>Confirmed on WhatsApp</span>
                 </div>
               </div>
 
@@ -251,14 +258,30 @@ export default function CartPage() {
                   Remove Sold-Out Items to Continue
                 </button>
               ) : (
-                <Link
-                  href="/checkout"
-                  className="w-full min-h-[50px] bg-gold text-alabaster font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 hover:bg-gold-light transition-colors"
+                <a
+                  href={buildWhatsAppUrl(
+                    buildCartOrderMessage(
+                      items.map((item) => ({
+                        productName: item.productName,
+                        design: item.design,
+                        size: item.size,
+                        quantity: item.quantity,
+                        unitPricePesewas: item.unitPricePesewas,
+                      }))
+                    )
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[50px] px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors"
                 >
-                  {validating ? "Checking Stock..." : "Proceed to Guest Checkout"}
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                  {validating ? "Checking Stock..." : "Order all on WhatsApp"}
+                </a>
               )}
+
+              <p className="text-xs text-ash text-center">
+                You&apos;ll confirm delivery and payment with us on WhatsApp.
+              </p>
 
               <Link
                 href="/shop"

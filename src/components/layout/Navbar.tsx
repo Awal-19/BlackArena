@@ -25,7 +25,7 @@ export function Navbar() {
     <>
       {/* Top Announcement Bar */}
       <div className="bg-gold text-alabaster text-[11px] sm:text-xs font-semibold tracking-widest uppercase py-2 px-4 text-center">
-        Nationwide Ghana Delivery &bull; Guest Checkout via MoMo or Card
+        Nationwide Ghana Delivery &bull; Order Directly on WhatsApp
       </div>
 
       {/* Sticky Header */}
@@ -232,7 +232,7 @@ export function Navbar() {
 
             <div className="pt-6 border-t border-borderline text-xs text-ash">
               <p>Accra, Ghana &bull; Prices in GHS</p>
-              <p className="mt-1">MTN MoMo &bull; Telecel Cash &bull; AT Money &bull; Card</p>
+              <p className="mt-1">Direct ordering via WhatsApp</p>
             </div>
           </div>
         </div>

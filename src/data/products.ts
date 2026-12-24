@@ -1,63 +1,74 @@
-import { PrismaClient, CategorySlug, ProductSize } from "@prisma/client";
+import type { CategoryKey, ProductSizeKey } from "@/lib/constants";
+import type { ProductCardData } from "@/components/product/ProductCard";
 
-const prisma = new PrismaClient();
+export interface StaticProductImage {
+  url: string;
+  publicId: string;
+  alt: string;
+  design: string;
+  view: "front" | "back" | "detail";
+}
 
-interface SeedProduct {
+export interface StaticProductVariant {
+  id: string;
+  sku: string;
+  size: ProductSizeKey;
+  design: string;
+  colorHex: string | null;
+  pricePesewas: number;
+  stock: number | null;
+  imageUrl: string | null;
+}
+
+export interface StaticProduct {
+  id: string;
   name: string;
   slug: string;
   description: string;
-  category: CategorySlug;
+  category: CategoryKey;
   basePricePesewas: number;
   isFeatured: boolean;
   isNewArrival: boolean;
-  images: Array<{
-    url: string;
-    publicId: string;
-    alt: string;
-    design: string;
-    view: "front" | "back" | "detail";
-  }>;
-  variants: Array<{
-    sku: string;
-    size: ProductSize;
-    design: string;
-    colorHex: string;
-    pricePesewas: number;
-    stock: number | null;
-  }>;
+  images: StaticProductImage[];
+  variants: StaticProductVariant[];
 }
 
-const DEFAULT_SIZES: ProductSize[] = ["S", "M", "L", "XL"];
+const DEFAULT_SIZES: ProductSizeKey[] = ["S", "M", "L", "XL"];
 
 function buildVariants(
+  productId: string,
   prefix: string,
   colours: Array<{ code: string; design: string; colorHex: string }>,
   pricePesewas: number
-): SeedProduct["variants"] {
-  const list: SeedProduct["variants"] = [];
+): StaticProductVariant[] {
+  const list: StaticProductVariant[] = [];
   for (const c of colours) {
     for (const size of DEFAULT_SIZES) {
+      const sku = `BA-${prefix}-${c.code}-${size}`;
       list.push({
-        sku: `BA-${prefix}-${c.code}-${size}`,
+        id: `${productId}-${sku.toLowerCase()}`,
+        sku,
         size,
         design: c.design,
         colorHex: c.colorHex,
         pricePesewas,
-        stock: null, // Unlimited until owner enters stock numbers
+        stock: null,
+        imageUrl: null,
       });
     }
   }
   return list;
 }
 
-const SEED_PRODUCTS: SeedProduct[] = [
+export const PRODUCTS: StaticProduct[] = [
   {
+    id: "prod-normal-tee",
     name: "Normal Tee",
     slug: "normal-tee",
     description:
       "Signature Black Arena heavyweight tee with front and back graphic detailing. Cut in a structured boxy fit for everyday wear.",
     category: "tees",
-    basePricePesewas: 25000, // GH₵250
+    basePricePesewas: 25000,
     isFeatured: true,
     isNewArrival: true,
     images: [
@@ -77,6 +88,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
       },
     ],
     variants: buildVariants(
+      "prod-normal-tee",
       "NTEE",
       [
         { code: "BLK", design: "Black", colorHex: "#0A0A0A" },
@@ -86,12 +98,13 @@ const SEED_PRODUCTS: SeedProduct[] = [
     ),
   },
   {
+    id: "prod-sweatshirt",
     name: "Sweatshirt (long sleeve)",
     slug: "sweatshirt",
     description:
       "Heavyweight long-sleeve crewneck sweatshirt engineered from brushed cotton fleece with bold Black Arena front artwork.",
     category: "hoodies",
-    basePricePesewas: 30000, // GH₵300
+    basePricePesewas: 30000,
     isFeatured: true,
     isNewArrival: true,
     images: [
@@ -111,6 +124,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
       },
     ],
     variants: buildVariants(
+      "prod-sweatshirt",
       "SW",
       [
         { code: "BLK", design: "Black", colorHex: "#0A0A0A" },
@@ -120,12 +134,13 @@ const SEED_PRODUCTS: SeedProduct[] = [
     ),
   },
   {
+    id: "prod-space-tee",
     name: "Space Tee",
     slug: "space-tee",
     description:
       "Outta Space graphic tee featuring planetary Black Arena artwork on breathable heavyweight combed cotton.",
     category: "tees",
-    basePricePesewas: 25000, // GH₵250
+    basePricePesewas: 25000,
     isFeatured: true,
     isNewArrival: true,
     images: [
@@ -145,6 +160,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
       },
     ],
     variants: buildVariants(
+      "prod-space-tee",
       "SPACE",
       [
         { code: "BLK", design: "Black", colorHex: "#0A0A0A" },
@@ -154,12 +170,13 @@ const SEED_PRODUCTS: SeedProduct[] = [
     ),
   },
   {
+    id: "prod-normal-tee-astronaut",
     name: "Normal Tee – Astronaut",
     slug: "normal-tee-astronaut",
     description:
       "Astronaut edition Black Arena graphic tee in deep black with crisp front print.",
     category: "tees",
-    basePricePesewas: 25000, // GH₵250
+    basePricePesewas: 25000,
     isFeatured: false,
     isNewArrival: true,
     images: [
@@ -172,18 +189,20 @@ const SEED_PRODUCTS: SeedProduct[] = [
       },
     ],
     variants: buildVariants(
+      "prod-normal-tee-astronaut",
       "ASTRO",
       [{ code: "BLK", design: "Black", colorHex: "#0A0A0A" }],
       25000
     ),
   },
   {
+    id: "prod-ringer-tee",
     name: "Ringer Tee",
     slug: "ringer-tee",
     description:
       "Contrast collar and sleeve-trim ringer tee with bold Black Arena street graphic.",
     category: "tees",
-    basePricePesewas: 25000, // GH₵250
+    basePricePesewas: 25000,
     isFeatured: true,
     isNewArrival: true,
     images: [
@@ -203,21 +222,23 @@ const SEED_PRODUCTS: SeedProduct[] = [
       },
     ],
     variants: buildVariants(
+      "prod-ringer-tee",
       "RING",
       [
-        { code: "WHTGRN", design: "White / Green trim", colorHex: "#10B981" },
-        { code: "BLKRED", design: "Black / Red trim", colorHex: "#DC2626" },
+        { code: "WGR", design: "White / Green trim", colorHex: "#10B981" },
+        { code: "BRD", design: "Black / Red trim", colorHex: "#DC2626" },
       ],
       25000
     ),
   },
   {
+    id: "prod-normal-tee-angel",
     name: "Normal Tee – Angel",
     slug: "normal-tee-angel",
     description:
       "Angel edition Black Arena tee in heavyweight combed cotton.",
     category: "tees",
-    basePricePesewas: 25000, // GH₵250
+    basePricePesewas: 25000,
     isFeatured: false,
     isNewArrival: true,
     images: [
@@ -237,6 +258,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
       },
     ],
     variants: buildVariants(
+      "prod-normal-tee-angel",
       "ANGEL",
       [
         { code: "BLK", design: "Black", colorHex: "#0A0A0A" },
@@ -246,12 +268,13 @@ const SEED_PRODUCTS: SeedProduct[] = [
     ),
   },
   {
+    id: "prod-acidic-wash-tee",
     name: "Acidic Wash Tee",
     slug: "acidic-wash-tee",
     description:
       "Vintage acidic-washed black tee finished with a minimalist Black Arena chest crest.",
     category: "tees",
-    basePricePesewas: 25000, // GH₵250
+    basePricePesewas: 25000,
     isFeatured: true,
     isNewArrival: true,
     images: [
@@ -264,18 +287,20 @@ const SEED_PRODUCTS: SeedProduct[] = [
       },
     ],
     variants: buildVariants(
+      "prod-acidic-wash-tee",
       "ACID",
       [{ code: "BLK", design: "Black (washed look)", colorHex: "#1F2937" }],
       25000
     ),
   },
   {
+    id: "prod-tracksuit",
     name: "Tracksuit",
     slug: "tracksuit",
     description:
       "Black tracksuit set (hooded jacket and wide-leg pants) with olive floral panels, white piping, 99 print and the Black Arena logo.",
     category: "hoodies",
-    basePricePesewas: 50000, // GH₵500
+    basePricePesewas: 50000,
     isFeatured: true,
     isNewArrival: true,
     images: [
@@ -288,18 +313,20 @@ const SEED_PRODUCTS: SeedProduct[] = [
       },
     ],
     variants: buildVariants(
+      "prod-tracksuit",
       "TRK",
       [{ code: "BLK", design: "Black / Olive Floral", colorHex: "#0A0A0A" }],
       50000
     ),
   },
   {
+    id: "prod-normal-cap-cream-green",
     name: "Normal Cap",
     slug: "normal-cap-cream-green",
     description:
       "Cream snapback with green flat brim and black embroidered BLACK ARENA lettering with yellow outline.",
     category: "caps",
-    basePricePesewas: 15000, // GH₵150
+    basePricePesewas: 15000,
     isFeatured: true,
     isNewArrival: true,
     images: [
@@ -313,22 +340,25 @@ const SEED_PRODUCTS: SeedProduct[] = [
     ],
     variants: [
       {
+        id: "prod-normal-cap-cream-green-ba-cap-crgr-os",
         sku: "BA-CAP-CRGR-OS",
         size: "ONE_SIZE",
         design: "Cream/Green",
         colorHex: "#F5F2EB",
         pricePesewas: 15000,
         stock: null,
+        imageUrl: null,
       },
     ],
   },
   {
+    id: "prod-normal-cap-green-yellow",
     name: "Normal Cap",
     slug: "normal-cap-green-yellow",
     description:
       "Dark green snapback with yellow flat brim and yellow embroidered BLACK ARENA lettering.",
     category: "caps",
-    basePricePesewas: 15000, // GH₵150
+    basePricePesewas: 15000,
     isFeatured: true,
     isNewArrival: true,
     images: [
@@ -342,121 +372,93 @@ const SEED_PRODUCTS: SeedProduct[] = [
     ],
     variants: [
       {
+        id: "prod-normal-cap-green-yellow-ba-cap-gryl-os",
         sku: "BA-CAP-GRYL-OS",
         size: "ONE_SIZE",
         design: "Green/Yellow",
         colorHex: "#1B4332",
         pricePesewas: 15000,
         stock: null,
+        imageUrl: null,
       },
     ],
   },
 ];
 
-async function main() {
-  console.log("Seeding Black Arena catalog (10 products) + store settings...");
-
-  // Default configurable store settings
-  const defaultSettings: Record<string, string> = {
-    delivery_fee_pesewas: "0",
-    brand_whatsapp: process.env.NEXT_PUBLIC_BRAND_WHATSAPP || "233203147215",
-    brand_instagram:
-      process.env.NEXT_PUBLIC_BRAND_INSTAGRAM ||
-      "https://www.instagram.com/blackarena0?cnvx=MTM0c202MDBsejdiag%3D%3D&utm_source=qr",
-  };
-
-  for (const [key, value] of Object.entries(defaultSettings)) {
-    await prisma.storeSetting.upsert({
-      where: { key },
-      update: {},
-      create: { key, value },
-    });
-  }
-
-  // Remove any legacy/demo products not in the 7-product catalog (archive if referenced by existing orders)
-  const activeSlugs = SEED_PRODUCTS.map((p) => p.slug);
-  const extraProducts = await prisma.product.findMany({
-    where: { slug: { notIn: activeSlugs } },
-    select: { id: true, _count: { select: { orderItems: true } } },
-  });
-  const deletableIds = extraProducts
-    .filter((p) => p._count.orderItems === 0)
-    .map((p) => p.id);
-  const archivableIds = extraProducts
-    .filter((p) => p._count.orderItems > 0)
-    .map((p) => p.id);
-
-  if (deletableIds.length > 0) {
-    await prisma.product.deleteMany({
-      where: { id: { in: deletableIds } },
-    });
-  }
-  if (archivableIds.length > 0) {
-    await prisma.product.updateMany({
-      where: { id: { in: archivableIds } },
-      data: { isArchived: true, isFeatured: false, isNewArrival: false },
-    });
-  }
-
-  for (const item of SEED_PRODUCTS) {
-    const upserted = await prisma.product.upsert({
-      where: { slug: item.slug },
-      update: {
-        name: item.name,
-        description: item.description,
-        category: item.category,
-        basePricePesewas: item.basePricePesewas,
-        isFeatured: item.isFeatured,
-        isNewArrival: item.isNewArrival,
-        isArchived: false,
-        images: item.images,
-      },
-      create: {
-        name: item.name,
-        slug: item.slug,
-        description: item.description,
-        category: item.category,
-        basePricePesewas: item.basePricePesewas,
-        isFeatured: item.isFeatured,
-        isNewArrival: item.isNewArrival,
-        isArchived: false,
-        images: item.images,
-      },
-    });
-
-    for (const v of item.variants) {
-      await prisma.productVariant.upsert({
-        where: { sku: v.sku },
-        update: {
-          productId: upserted.id,
-          size: v.size,
-          design: v.design,
-          colorHex: v.colorHex,
-          pricePesewas: v.pricePesewas,
-          isActive: true,
-        },
-        create: {
-          productId: upserted.id,
-          sku: v.sku,
-          size: v.size,
-          design: v.design,
-          colorHex: v.colorHex,
-          pricePesewas: v.pricePesewas,
-          stock: v.stock,
-          isActive: true,
-        },
-      });
+export function toProductCardData(p: StaticProduct): ProductCardData {
+  const hasUnlimited = p.variants.some((v) => v.stock === null);
+  const totalStock = hasUnlimited
+    ? null
+    : p.variants.reduce((acc, v) => acc + (v.stock ?? 0), 0);
+  const designMap = new Map<string, string | null>();
+  for (const v of p.variants) {
+    if (!designMap.has(v.design)) {
+      designMap.set(v.design, v.colorHex);
     }
   }
-
-  console.log("Seed complete: 10 Black Arena products & store settings ready.");
+  return {
+    id: p.id,
+    name: p.name,
+    slug: p.slug,
+    category: p.category,
+    basePricePesewas: p.basePricePesewas,
+    isNewArrival: p.isNewArrival,
+    images: p.images,
+    totalStock,
+    availableDesigns: Array.from(designMap.entries()).map(
+      ([design, colorHex]) => ({ design, colorHex })
+    ),
+  };
 }
 
-main()
-  .catch((err) => {
-    console.error(err);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
+export function getFeaturedProducts(limit = 4): ProductCardData[] {
+  return PRODUCTS.filter((p) => p.isFeatured).slice(0, limit).map(toProductCardData);
+}
+
+export function getNewArrivals(limit = 8): ProductCardData[] {
+  return PRODUCTS.filter((p) => p.isNewArrival).slice(0, limit).map(toProductCardData);
+}
+
+export function getProductBySlug(slug: string): StaticProduct | undefined {
+  return PRODUCTS.find((p) => p.slug === slug);
+}
+
+export function filterProducts(opts: {
+  q?: string;
+  category?: string;
+  minPriceGhs?: number;
+  maxPriceGhs?: number;
+  newArrivals?: boolean;
+  sort?: string;
+}): ProductCardData[] {
+  const q = opts.q?.trim().toLowerCase() ?? "";
+  const category = opts.category?.trim().toLowerCase() ?? "";
+  const minPesewas =
+    opts.minPriceGhs && Number.isFinite(opts.minPriceGhs) && opts.minPriceGhs > 0
+      ? Math.round(opts.minPriceGhs * 100)
+      : null;
+  const maxPesewas =
+    opts.maxPriceGhs && Number.isFinite(opts.maxPriceGhs) && opts.maxPriceGhs > 0
+      ? Math.round(opts.maxPriceGhs * 100)
+      : null;
+
+  let list = PRODUCTS.filter((p) => {
+    if (category && p.category.toLowerCase() !== category) return false;
+    if (opts.newArrivals && !p.isNewArrival) return false;
+    if (minPesewas !== null && p.basePricePesewas < minPesewas) return false;
+    if (maxPesewas !== null && p.basePricePesewas > maxPesewas) return false;
+    if (q) {
+      const hay = `${p.name} ${p.description} ${p.category}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
   });
+
+  if (opts.sort === "price_asc") {
+    list = [...list].sort((a, b) => a.basePricePesewas - b.basePricePesewas);
+  } else if (opts.sort === "price_desc") {
+    list = [...list].sort((a, b) => b.basePricePesewas - a.basePricePesewas);
+  }
+
+  return list.map(toProductCardData);
+}

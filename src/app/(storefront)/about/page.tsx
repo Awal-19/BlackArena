@@ -50,7 +50,7 @@ export default function AboutPage() {
             03 // Frictionless Access
           </h2>
           <p className="text-xs text-ash mt-2 leading-relaxed">
-            Mobile-first guest checkout built for Ghana—pay in GHS via MoMo or Card with fast dispatch across all 16 regions.
+            Direct WhatsApp ordering built for Ghana—confirm availability, delivery, and payment in chat across all 16 regions.
           </p>
         </div>
       </section>

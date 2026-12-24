@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { Clock, Instagram, Mail, MapPin, MessageCircle } from "lucide-react";
+import { buildWhatsAppUrl, WHATSAPP_GENERAL_MESSAGE } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Contact & Customer Support",
@@ -9,8 +10,6 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  const whatsappNumber =
-    process.env.NEXT_PUBLIC_BRAND_WHATSAPP || "233203147215";
   const instagramUrl =
     process.env.NEXT_PUBLIC_BRAND_INSTAGRAM ||
     "https://www.instagram.com/blackarena0?cnvx=MTM0c202MDBsejdiag%3D%3D&utm_source=qr";
@@ -34,7 +33,7 @@ export default function ContactPage() {
       {/* Primary Contact Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <a
-          href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi BlackArena, I have an enquiry.")}`}
+          href={buildWhatsAppUrl(WHATSAPP_GENERAL_MESSAGE)}
           target="_blank"
           rel="noopener noreferrer"
           className="bg-charcoal border border-borderline hover:border-gold p-6 flex flex-col justify-between transition-colors"

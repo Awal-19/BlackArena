@@ -65,32 +65,6 @@ export const GHANA_REGIONS = [
 
 export type GhanaRegionKey = (typeof GHANA_REGIONS)[number]["code"];
 
-export const MOMO_NETWORKS = [
-  {
-    code: "MTN",
-    label: "MTN MoMo",
-    paystackProvider: "mtn",
-    badgeColor: "#FFCC00",
-    ussdHint: "Approve prompt on your phone or dial *170# -> My Wallet -> My Approvals.",
-  },
-  {
-    code: "TELECEL",
-    label: "Telecel Cash",
-    paystackProvider: "vod",
-    badgeColor: "#E60000",
-    ussdHint: "Approve the Telecel Cash prompt on your handset using your PIN.",
-  },
-  {
-    code: "AT",
-    label: "AT Money",
-    paystackProvider: "tgo",
-    badgeColor: "#0066CC",
-    ussdHint: "Approve the AT Money prompt on your handset or dial *110#.",
-  },
-] as const;
-
-export type MomoNetworkKey = (typeof MOMO_NETWORKS)[number]["code"];
-
 export const MAX_QTY_PER_ITEM = 10;
 export const GREATER_ACCRA_DELIVERY_PESEWAS = 0;
 export const REGIONAL_DELIVERY_PESEWAS = 0;

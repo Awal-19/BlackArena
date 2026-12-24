@@ -1,14 +1,18 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { getProductBySlug, PRODUCTS } from "@/data/products";
 import { formatGhs } from "@/lib/pricing";
 import {
   ProductDetailClient,
   type ProductImageView,
 } from "@/components/product/ProductDetailClient";
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  return PRODUCTS.map((product) => ({
+    slug: product.slug,
+  }));
+}
 
 export async function generateMetadata({
   params,
@@ -16,17 +20,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({
-    where: { slug },
-  });
+  const product = getProductBySlug(slug);
 
-  if (!product || product.isArchived) {
+  if (!product) {
     return { title: "Product Not Found" };
   }
 
-  const images = Array.isArray(product.images)
-    ? (product.images as unknown as ProductImageView[])
-    : [];
+  const images: ProductImageView[] = product.images;
   const ogImage = images[0]?.url;
 
   return {
@@ -46,23 +46,13 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({
-    where: { slug },
-    include: {
-      variants: {
-        where: { isActive: true },
-        orderBy: [{ design: "asc" }, { createdAt: "asc" }],
-      },
-    },
-  });
+  const product = getProductBySlug(slug);
 
-  if (!product || product.isArchived) {
+  if (!product) {
     notFound();
   }
 
-  const images: ProductImageView[] = Array.isArray(product.images)
-    ? (product.images as unknown as ProductImageView[])
-    : [];
+  const images: ProductImageView[] = product.images;
   const inStock = product.variants.some((v) => v.stock === null || v.stock > 0);
 
   const jsonLd = {
@@ -91,18 +81,26 @@ export default async function ProductPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ProductDetailClient
-        product={{
-          id: product.id,
-          name: product.name,
-          slug: product.slug,
-          description: product.description,
-          category: product.category,
-          basePricePesewas: product.basePricePesewas,
-          images,
-          variants: product.variants,
-        }}
-      />
+      <Suspense
+        fallback={
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="h-96 bg-charcoal border border-borderline animate-pulse" />
+          </div>
+        }
+      >
+        <ProductDetailClient
+          product={{
+            id: product.id,
+            name: product.name,
+            slug: product.slug,
+            description: product.description,
+            category: product.category,
+            basePricePesewas: product.basePricePesewas,
+            images,
+            variants: product.variants,
+          }}
+        />
+      </Suspense>
     </>
   );
 }

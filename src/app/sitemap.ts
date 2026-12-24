@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
-import { prisma } from "@/lib/db";
+import { PRODUCTS } from "@/data/products";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export const dynamic = "force-static";
+
+export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = (
-    process.env.NEXT_PUBLIC_APP_URL || "https://blackarena.gh"
+    process.env.NEXT_PUBLIC_APP_URL || "https://blackarena.pages.dev"
   ).replace(/\/$/, "");
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -33,22 +35,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  try {
-    const products = await prisma.product.findMany({
-      where: { isArchived: false },
-      select: { slug: true, updatedAt: true },
-    });
+  const productRoutes: MetadataRoute.Sitemap = PRODUCTS.map((p) => ({
+    url: `${baseUrl}/product/${p.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
 
-    const productRoutes: MetadataRoute.Sitemap = products.map((p) => ({
-      url: `${baseUrl}/product/${p.slug}`,
-      lastModified: p.updatedAt,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    }));
-
-    return [...staticRoutes, ...productRoutes];
-  } catch {
-    return staticRoutes;
-  }
+  return [...staticRoutes, ...productRoutes];
 }
-

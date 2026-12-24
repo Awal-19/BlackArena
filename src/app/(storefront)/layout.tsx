@@ -2,6 +2,7 @@ import React from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { Footer } from "@/components/layout/Footer";
+import { FloatingWhatsAppButton } from "@/components/layout/FloatingWhatsAppButton";
 
 export default function StorefrontLayout({
   children,
@@ -14,6 +15,7 @@ export default function StorefrontLayout({
       <CartDrawer />
       <main className="flex-1">{children}</main>
       <Footer />
+      <FloatingWhatsAppButton />
     </div>
   );
 }

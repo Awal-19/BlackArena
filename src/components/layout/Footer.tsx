@@ -2,10 +2,9 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { CATEGORIES } from "@/lib/constants";
+import { buildWhatsAppUrl, WHATSAPP_GENERAL_MESSAGE } from "@/lib/whatsapp";
 
 export function Footer() {
-  const whatsappNumber =
-    process.env.NEXT_PUBLIC_BRAND_WHATSAPP || "233203147215";
   const instagramUrl =
     process.env.NEXT_PUBLIC_BRAND_INSTAGRAM ||
     "https://www.instagram.com/blackarena0?cnvx=MTM0c202MDBsejdiag%3D%3D&utm_source=qr";
@@ -104,7 +103,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm">
               <li>
                 <a
-                  href={`https://wa.me/${whatsappNumber}`}
+                  href={buildWhatsAppUrl(WHATSAPP_GENERAL_MESSAGE)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-alabaster hover:text-gold transition-colors inline-flex items-center gap-2"
@@ -136,16 +135,10 @@ export function Footer() {
           <p>&copy; {new Date().getFullYear()} BlackArena Ghana. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="px-2.5 py-1 bg-graphite border border-borderline text-alabaster/90">
-              MTN MoMo
+              WhatsApp Ordering
             </span>
             <span className="px-2.5 py-1 bg-graphite border border-borderline text-alabaster/90">
-              Telecel Cash
-            </span>
-            <span className="px-2.5 py-1 bg-graphite border border-borderline text-alabaster/90">
-              AT Money
-            </span>
-            <span className="px-2.5 py-1 bg-graphite border border-borderline text-alabaster/90">
-              Visa / Mastercard
+              Accra &amp; Nationwide Delivery
             </span>
           </div>
         </div>

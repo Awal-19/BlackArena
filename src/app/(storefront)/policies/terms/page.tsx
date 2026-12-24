@@ -18,7 +18,7 @@ export default function TermsPolicyPage() {
           Placeholder text — edit before launch. By placing an order with Black Arena, you confirm that your delivery and contact details are accurate and agree to our Shipping and Refund policies.
         </p>
         <p className="text-sm text-ash leading-relaxed">
-          All prices are listed in Ghana Cedis (GHS) and payments are processed securely via Paystack.
+          All prices are listed in Ghana Cedis (GHS) and orders are confirmed directly with our team on WhatsApp.
         </p>
       </div>
     </div>

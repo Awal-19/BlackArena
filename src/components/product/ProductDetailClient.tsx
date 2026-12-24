@@ -17,6 +17,11 @@ import {
 import { useCart } from "@/context/CartContext";
 import { formatGhs } from "@/lib/pricing";
 import { CATEGORIES, MAX_QTY_PER_ITEM, PRODUCT_SIZES } from "@/lib/constants";
+import {
+  buildProductOrderMessage,
+  buildWhatsAppUrl,
+} from "@/lib/whatsapp";
+import { WhatsAppIcon } from "@/components/layout/FloatingWhatsAppButton";
 
 export interface ProductVariantView {
   id: string;
@@ -183,6 +188,25 @@ export function ProductDetailClient({
     selectedVariant &&
       (selectedVariant.stock === null || selectedVariant.stock > 0)
   );
+
+  const handleOrderOnWhatsApp = () => {
+    if (
+      !selectedVariant ||
+      (selectedVariant.stock !== null && selectedVariant.stock <= 0)
+    )
+      return;
+
+    const message = buildProductOrderMessage({
+      productName: product.name,
+      design: selectedVariant.design,
+      size: selectedVariant.size,
+      quantity,
+      unitPricePesewas: selectedVariant.pricePesewas,
+    });
+
+    const url = buildWhatsAppUrl(message);
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
 
   const handleAddToCart = () => {
     if (
@@ -495,11 +519,11 @@ export function ProductDetailClient({
 
             <button
               type="button"
-              onClick={handleAddToCart}
+              onClick={handleOrderOnWhatsApp}
               disabled={!canAddToCart}
               className={`w-full min-h-[52px] px-6 text-sm font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors ${
                 canAddToCart
-                  ? "bg-gold text-alabaster hover:bg-gold-light cursor-pointer"
+                  ? "bg-[#25D366] text-white hover:bg-[#1EBE5D] cursor-pointer"
                   : "bg-graphite border border-borderline text-ash cursor-not-allowed"
               }`}
             >
@@ -510,37 +534,61 @@ export function ProductDetailClient({
               ) : !selectedVariant ||
                 (selectedVariant.stock !== null && selectedVariant.stock <= 0) ? (
                 "Sold out"
-              ) : addedFeedback ? (
-                <>
-                  <Check className="w-4 h-4" /> Added to Bag
-                </>
               ) : (
                 <>
-                  <ShoppingBag className="w-4 h-4" />
-                  Add to Cart &mdash; {formatGhs(activePricePesewas * quantity)}
+                  <WhatsAppIcon className="w-5 h-5" />
+                  Order on WhatsApp &mdash; {formatGhs(activePricePesewas * quantity)}
                 </>
               )}
             </button>
 
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!canAddToCart}
+              className={`w-full min-h-[44px] px-6 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 border transition-colors ${
+                canAddToCart
+                  ? "border-borderline bg-charcoal text-alabaster hover:border-gold cursor-pointer"
+                  : "bg-obsidian border-borderline text-ash/50 cursor-not-allowed"
+              }`}
+            >
+              {addedFeedback ? (
+                <>
+                  <Check className="w-4 h-4 text-gold" /> Added to Order List
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="w-4 h-4" />
+                  Add to Order List
+                </>
+              )}
+            </button>
+
+            <p className="text-xs text-ash text-center">
+              You&apos;ll confirm delivery and payment with us on WhatsApp.
+            </p>
+
             {(!selectedDesign || !selectedSize) && !allSoldOut && (
-              <p className="text-xs text-ash text-center">
-                {!selectedDesign ? "Choose a colour" : "Choose a size"} above to enable Add to Cart.
+              <p className="text-xs text-gold text-center font-medium">
+                {!selectedDesign
+                  ? "Please select a colour above before ordering."
+                  : "Please select a size above before ordering."}
               </p>
             )}
           </div>
 
-          {/* Delivery & Payment Reassurance */}
+          {/* Delivery & Order Reassurance */}
           <div className="bg-charcoal border border-borderline p-4 space-y-2.5 text-xs text-ash">
             <div className="flex items-center gap-2.5">
               <Truck className="w-4 h-4 text-gold shrink-0" />
               <span>
-                Nationwide Ghana delivery &bull; Guest checkout via MoMo or Card
+                Nationwide Ghana delivery &bull; Confirmed directly on WhatsApp
               </span>
             </div>
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="w-4 h-4 text-gold shrink-0" />
               <span>
-                Guest checkout via Paystack (MTN MoMo, Telecel Cash, AT Money, Visa &amp; Mastercard).
+                Direct ordering via WhatsApp &mdash; no account or online card entry required.
               </span>
             </div>
           </div>

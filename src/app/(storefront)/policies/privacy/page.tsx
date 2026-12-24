@@ -15,10 +15,10 @@ export default function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <p className="text-sm text-ash leading-relaxed">
-          Black Arena collects only the personal information required to fulfill your order: your <strong>name</strong>, <strong>phone number</strong>, <strong>delivery address</strong>, and <strong>email address</strong>.
+          Black Arena does not collect payment card numbers, MoMo PINs, or checkout addresses on this website.
         </p>
         <p className="text-sm text-ash leading-relaxed">
-          We use your email to send order receipts and initialize Paystack payments, your phone number so our courier can reach you on delivery, and your address to deliver your items. Optional &ldquo;Remember my details&rdquo; information is stored only in your browser&apos;s localStorage. Payment card numbers, CVVs, and MoMo PINs are never collected or stored on our servers.
+          Orders are placed directly through WhatsApp, where you confirm your delivery details and payment arrangement with our team. Your local order list is stored only in your browser&apos;s localStorage.
         </p>
       </div>
     </div>

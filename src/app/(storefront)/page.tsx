@@ -2,73 +2,13 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ShieldCheck, Smartphone, Truck } from "lucide-react";
-import { prisma } from "@/lib/db";
 import { CATEGORIES } from "@/lib/constants";
-import { computeTotalStock } from "@/lib/stock";
-import { ProductCard, type ProductCardData } from "@/components/product/ProductCard";
+import { getFeaturedProducts, getNewArrivals } from "@/data/products";
+import { ProductCard } from "@/components/product/ProductCard";
 
-export const dynamic = "force-dynamic";
-
-function mapProductToCard(p: {
-  id: string;
-  name: string;
-  slug: string;
-  category: string;
-  basePricePesewas: number;
-  isNewArrival: boolean;
-  images: unknown;
-  variants: Array<{ stock: number | null; design: string; colorHex: string | null }>;
-}): ProductCardData {
-  const totalStock = computeTotalStock(p.variants);
-  const designMap = new Map<string, string | null>();
-  for (const v of p.variants) {
-    if (!designMap.has(v.design)) {
-      designMap.set(v.design, v.colorHex);
-    }
-  }
-  return {
-    id: p.id,
-    name: p.name,
-    slug: p.slug,
-    category: p.category,
-    basePricePesewas: p.basePricePesewas,
-    isNewArrival: p.isNewArrival,
-    images: p.images,
-    totalStock,
-    availableDesigns: Array.from(designMap.entries()).map(
-      ([design, colorHex]) => ({ design, colorHex })
-    ),
-  };
-}
-
-export default async function HomePage() {
-  const [featuredRaw, newArrivalsRaw] = await Promise.all([
-    prisma.product.findMany({
-      where: { isArchived: false, isFeatured: true },
-      orderBy: { createdAt: "desc" },
-      take: 4,
-      include: {
-        variants: {
-          where: { isActive: true },
-          select: { stock: true, design: true, colorHex: true },
-        },
-      },
-    }),
-    prisma.product.findMany({
-      where: { isArchived: false, isNewArrival: true },
-      orderBy: { createdAt: "desc" },
-      take: 8,
-      include: {
-        variants: {
-          where: { isActive: true },
-          select: { stock: true, design: true, colorHex: true },
-        },
-      },
-    }),
-  ]);
-
-  const featured = featuredRaw.map(mapProductToCard);
-  const newArrivals = newArrivalsRaw.map(mapProductToCard);
+export default function HomePage() {
+  const featured = getFeaturedProducts(4);
+  const newArrivals = getNewArrivals(8);
 
   return (
     <div>
@@ -102,7 +42,7 @@ export default async function HomePage() {
             </h1>
 
             <p className="text-base sm:text-lg text-alabaster max-w-xl leading-relaxed">
-              Minimalist luxury Ghanaian streetwear built from heavyweight combed cotton and French terry. Instant guest checkout—no account required.
+              Minimalist luxury Ghanaian streetwear built from heavyweight combed cotton and French terry. Order directly on WhatsApp—no account required.
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
@@ -253,10 +193,10 @@ export default async function HomePage() {
             <Smartphone className="w-6 h-6 text-gold shrink-0 mt-0.5" />
             <div>
               <h3 className="text-sm font-semibold text-alabaster uppercase tracking-wider">
-                MoMo &amp; Card Ready
+                WhatsApp Ordering
               </h3>
               <p className="text-xs text-ash mt-1 leading-relaxed">
-                Pay seamlessly in GHS with MTN MoMo, Telecel Cash, AT Money, or Visa/Mastercard via Paystack.
+                Pick your piece, size, and quantity and send your order straight to our WhatsApp team in seconds.
               </p>
             </div>
           </div>
@@ -268,7 +208,7 @@ export default async function HomePage() {
                 Accra &amp; Nationwide Dispatch
               </h3>
               <p className="text-xs text-ash mt-1 leading-relaxed">
-                Flat GHS 35 across Greater Accra (24–48 hrs) and GHS 60 across all other 15 regions of Ghana.
+                Fast rider dispatch across Greater Accra and nationwide delivery across all 16 regions of Ghana.
               </p>
             </div>
           </div>
@@ -277,10 +217,10 @@ export default async function HomePage() {
             <ShieldCheck className="w-6 h-6 text-gold shrink-0 mt-0.5" />
             <div>
               <h3 className="text-sm font-semibold text-alabaster uppercase tracking-wider">
-                100% Guest Checkout
+                No Account Required
               </h3>
               <p className="text-xs text-ash mt-1 leading-relaxed">
-                Zero passwords or sign-ups. Instant SMS &amp; email order confirmation with live WhatsApp support.
+                Zero passwords or sign-ups. Confirm availability, delivery, and payment directly in WhatsApp chat.
               </p>
             </div>
           </div>

@@ -2,31 +2,21 @@
   "name": "blackarena",
   "version": "1.0.0",
   "private": true,
-  "description": "BlackArena — Minimalist Luxury Streetwear Storefront (Ghana GHS, Paystack Card & MoMo, Guest-Only Checkout)",
+  "description": "BlackArena — Minimalist Luxury Streetwear Storefront (Ghana GH₵, WhatsApp Ordering)",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
-    "build:prod": "prisma generate --schema=prisma/schema.postgresql.prisma && prisma migrate deploy --schema=prisma/schema.postgresql.prisma && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "db:generate": "prisma generate",
-    "db:push": "prisma db push",
-    "db:seed": "tsx prisma/seed.ts",
-    "db:setup": "prisma generate && prisma db push && tsx prisma/seed.ts",
-    "admin:hash": "node -e \"const b=require('bcryptjs');const p=process.argv[1];if(!p){console.error('Usage: npm run admin:hash -- <YourPassword>');process.exit(1);}console.log(b.hashSync(p,12));\"",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@prisma/client": "^6.5.0",
-    "bcryptjs": "^3.0.2",
     "clsx": "^2.1.1",
-    "jose": "^6.0.10",
     "lucide-react": "^0.479.0",
     "next": "^15.2.4",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "zod": "^3.24.2"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.10",
@@ -34,9 +24,7 @@
     "@types/react-dom": "^19.0.4",
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.3",
-    "prisma": "^6.5.0",
     "tailwindcss": "^3.4.17",
-    "tsx": "^4.19.3",
     "typescript": "^5.8.2",
     "vitest": "^3.0.8"
   }

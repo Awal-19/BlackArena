@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 export default function robots(): MetadataRoute.Robots {
   const baseUrl = (
-    process.env.NEXT_PUBLIC_APP_URL || "https://blackarena.gh"
+    process.env.NEXT_PUBLIC_APP_URL || "https://blackarena.pages.dev"
   ).replace(/\/$/, "");
 
   return {
@@ -10,10 +12,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/shop", "/product/", "/about", "/contact"],
-        disallow: ["/admin", "/api/", "/checkout", "/order/"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   };
 }
-

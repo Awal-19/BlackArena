@@ -6,6 +6,8 @@ import Image from "next/image";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatGhs } from "@/lib/pricing";
+import { buildCartOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { WhatsAppIcon } from "@/components/layout/FloatingWhatsAppButton";
 
 export function CartDrawer() {
   const {
@@ -168,23 +170,36 @@ export function CartDrawer() {
               </span>
             </div>
             <p className="text-xs text-ash">
-              Delivery calculated at checkout (GHS 35 Greater Accra &bull; GHS 60 Other Regions).
+              You&apos;ll confirm delivery and payment with us on WhatsApp.
             </p>
-            <div className="grid grid-cols-2 gap-3 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <Link
                 href="/cart"
                 onClick={closeDrawer}
                 className="min-h-[46px] flex items-center justify-center border border-borderline bg-charcoal text-xs font-semibold uppercase tracking-wider text-alabaster hover:border-gold transition-colors"
               >
-                View Bag
+                View Order List
               </Link>
-              <Link
-                href="/checkout"
+              <a
+                href={buildWhatsAppUrl(
+                  buildCartOrderMessage(
+                    items.map((item) => ({
+                      productName: item.productName,
+                      design: item.design,
+                      size: item.size,
+                      quantity: item.quantity,
+                      unitPricePesewas: item.unitPricePesewas,
+                    }))
+                  )
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={closeDrawer}
-                className="min-h-[46px] flex items-center justify-center bg-gold text-alabaster text-xs font-bold uppercase tracking-wider hover:bg-gold-light transition-colors"
+                className="min-h-[46px] px-3 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold uppercase tracking-wider transition-colors"
               >
-                Checkout
-              </Link>
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                Order all on WhatsApp
+              </a>
             </div>
           </div>
         )}
