@@ -8,7 +8,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 
 export default function HomePage() {
   const featured = getFeaturedProducts(4);
-  const newArrivals = getNewArrivals(8);
+  const newArrivals = getNewArrivals(12);
 
   return (
     <div>
