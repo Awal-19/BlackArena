@@ -317,10 +317,34 @@ const SEED_PRODUCTS: SeedProduct[] = [
       },
     ],
   },
+  {
+    name: "Battle Angel",
+    slug: "battle-angel",
+    description:
+      "Heavyweight black graphic tee featuring the Battle Angel winged skull artwork and Black Arena chest typography.",
+    category: "tees",
+    basePricePesewas: 25000, // GH₵250
+    isFeatured: true,
+    isNewArrival: false,
+    images: [
+      {
+        url: "/products/battle-angel/black-front.jpg",
+        publicId: "products/battle-angel/black-front",
+        alt: "Battle Angel, black graphic tee, front",
+        design: "Black",
+        view: "front",
+      },
+    ],
+    variants: buildVariants(
+      "BANG",
+      [{ code: "BLK", design: "Black", colorHex: "#0A0A0A" }],
+      25000
+    ),
+  },
 ];
 
 async function main() {
-  console.log("Seeding Black Arena catalog (9 products) + store settings...");
+  console.log("Seeding Black Arena catalog (10 products) + store settings...");
 
   // Default configurable store settings
   const defaultSettings: Record<string, string> = {
@@ -415,7 +439,7 @@ async function main() {
     }
   }
 
-  console.log("Seed complete: 9 Black Arena products & store settings ready.");
+  console.log("Seed complete: 10 Black Arena products & store settings ready.");
 }
 
 main()
