@@ -21,7 +21,7 @@ export async function verifyAdminCredentials(
   password: string
 ): Promise<boolean> {
   const expectedEmail = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
-  const passwordHash = process.env.ADMIN_PASSWORD_HASH ?? "";
+  const passwordHash = (process.env.ADMIN_PASSWORD_HASH ?? "").trim();
 
   if (!expectedEmail || !passwordHash) {
     return false;
