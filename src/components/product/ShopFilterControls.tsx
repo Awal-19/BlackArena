@@ -116,18 +116,14 @@ export function ShopFilterControls() {
         </div>
       </div>
 
-      {/* Category & Price Filter Pills (Always visible on desktop, toggleable on mobile) */}
-      <div
-        className={`${
-          mobileSheetOpen ? "block" : "hidden lg:flex"
-        } flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 lg:p-0 bg-charcoal lg:bg-transparent border lg:border-0 border-borderline`}
-      >
+      {/* Category Tabs (Always visible on mobile & desktop) + Price Filter Chips */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* Categories */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => pushFilters({ category: null })}
-            className={`min-h-[40px] px-3.5 text-xs font-semibold uppercase tracking-wider border transition-colors ${
+            className={`min-h-[42px] px-3.5 text-xs font-semibold uppercase tracking-wider border transition-colors ${
               !currentCategory
                 ? "bg-gold text-alabaster border-gold"
                 : "bg-charcoal text-ash border-borderline hover:text-alabaster"
@@ -144,7 +140,7 @@ export function ShopFilterControls() {
                   category: currentCategory === cat.slug ? null : cat.slug,
                 })
               }
-              className={`min-h-[40px] px-3.5 text-xs font-semibold uppercase tracking-wider border transition-colors ${
+              className={`min-h-[42px] px-3.5 text-xs font-semibold uppercase tracking-wider border transition-colors ${
                 currentCategory === cat.slug
                   ? "bg-gold text-alabaster border-gold"
                   : "bg-charcoal text-ash border-borderline hover:text-alabaster"
@@ -155,8 +151,12 @@ export function ShopFilterControls() {
           ))}
         </div>
 
-        {/* Price Chips */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Price Chips (Always visible on desktop, toggleable on mobile via Filters button) */}
+        <div
+          className={`${
+            mobileSheetOpen ? "flex" : "hidden lg:flex"
+          } flex-wrap items-center gap-2 p-3 lg:p-0 bg-charcoal lg:bg-transparent border lg:border-0 border-borderline`}
+        >
           {PRICE_RANGES.map((range) => {
             const active =
               currentMin === range.min && currentMax === range.max;

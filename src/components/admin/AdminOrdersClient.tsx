@@ -117,17 +117,17 @@ export function AdminOrdersClient({
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search order #, buyer name, or phone..."
-            className="w-full lg:w-72 min-h-[40px] px-3.5 bg-charcoal border border-borderline text-sm text-alabaster focus:outline-none focus:border-gold"
+            className="w-full lg:w-72 min-h-[44px] px-3.5 bg-charcoal border border-borderline text-sm text-alabaster focus:outline-none focus:border-gold"
           />
           <a
             href={`/api/admin/orders/export${statusFilter !== "ALL" ? `?status=${statusFilter}` : ""}`}
-            className="min-h-[40px] px-3.5 bg-charcoal border border-borderline text-xs font-semibold uppercase tracking-wider text-alabaster hover:border-gold inline-flex items-center shrink-0 transition-colors"
+            className="min-h-[44px] px-4 bg-charcoal border border-borderline text-xs font-semibold uppercase tracking-wider text-alabaster hover:border-gold inline-flex items-center justify-center shrink-0 transition-colors"
           >
             Export CSV
           </a>

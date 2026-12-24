@@ -148,7 +148,53 @@ export function AdminDiscountsClient({
         </button>
       </form>
 
-      <div className="liquid-glass rounded-2xl overflow-hidden">
+      {/* Mobile Stacked Discount Cards */}
+      <div className="md:hidden space-y-3">
+        {codes.map((c) => (
+          <div
+            key={c.id}
+            className="liquid-glass rounded-2xl p-4 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-sm font-bold text-alabaster">
+                {c.code}
+              </span>
+              <span className="text-sm font-semibold text-gold">
+                {c.type === "PERCENTAGE" ? `${c.value}%` : formatGhs(c.value)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-xs text-ash">
+              <span>
+                Used: {c.usedCount} / {c.usageLimit ?? "∞"}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleActive(c)}
+                  className={`min-h-[36px] px-3 rounded-full text-xs font-semibold ${
+                    c.active
+                      ? "bg-emerald-500/20 text-emerald-300"
+                      : "bg-graphite text-ash"
+                  }`}
+                >
+                  {c.active ? "Active" : "Inactive"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(c.id)}
+                  aria-label={`Delete ${c.code}`}
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center text-ash hover:text-red-400"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block liquid-glass rounded-2xl overflow-hidden">
         <table className="w-full text-left text-xs">
           <thead className="border-b border-borderline text-ash uppercase">
             <tr>

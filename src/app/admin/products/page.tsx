@@ -47,7 +47,97 @@ export default async function AdminProductsPage() {
           </Link>
         </div>
 
-        <div className="bg-charcoal border border-borderline overflow-x-auto">
+        {/* Mobile Stacked Product Cards */}
+        <div className="md:hidden space-y-3">
+          {products.map((p) => {
+            const imgs = Array.isArray(p.images)
+              ? (p.images as Array<{ url?: string }>)
+              : [];
+            const thumb = imgs[0]?.url || "";
+            const hasUnlimited = p.variants.some((v) => v.stock === null);
+            const totalStock = hasUnlimited
+              ? null
+              : p.variants.reduce((s, v) => s + (v.stock ?? 0), 0);
+
+            return (
+              <div
+                key={p.id}
+                className="bg-charcoal border border-borderline p-4 space-y-3"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="relative w-14 h-16 bg-graphite border border-borderline shrink-0 overflow-hidden p-1">
+                    {thumb && (
+                      <Image
+                        src={thumb}
+                        alt={p.name}
+                        fill
+                        sizes="56px"
+                        className="object-contain"
+                      />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-medium text-alabaster truncate">
+                        {p.name}
+                      </p>
+                      {p.isArchived ? (
+                        <span className="px-2 py-0.5 bg-graphite border border-borderline text-[10px] text-ash shrink-0">
+                          Archived
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 bg-emerald-500/15 border border-emerald-500/30 text-[10px] text-emerald-400 shrink-0">
+                          Live
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs font-mono text-ash truncate mt-0.5">
+                      /{p.slug} &bull; <span className="uppercase">{p.category}</span>
+                    </p>
+                    <p className="text-sm font-semibold text-gold mt-1">
+                      {formatGhs(p.basePricePesewas)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-xs border-t border-borderline pt-2.5">
+                  <span className="text-alabaster font-medium">
+                    {p.variants.length} variants
+                  </span>
+                  <span
+                    className={
+                      totalStock === 0
+                        ? "text-red-400 font-semibold"
+                        : "text-emerald-400"
+                    }
+                  >
+                    {totalStock === null
+                      ? "Unlimited stock"
+                      : `${totalStock} in stock`}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href={`/admin/products/${p.id}`}
+                    className="min-h-[44px] px-3 bg-graphite border border-borderline text-xs font-semibold text-alabaster hover:border-gold inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" /> Edit
+                  </Link>
+                  <div className="flex [&>*]:w-full [&>*]:min-h-[44px] [&>*]:justify-center">
+                    <DeleteProductButton
+                      productId={p.id}
+                      productName={p.name}
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block bg-charcoal border border-borderline overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse">
             <thead>
               <tr className="border-b border-borderline text-xs uppercase tracking-wider text-ash">

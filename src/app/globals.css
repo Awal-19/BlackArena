@@ -18,7 +18,7 @@
     background-color: #05070a;
     color: #f0f9ff;
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Prevent iOS auto-zoom on mobile inputs while maintaining crisp styling */
@@ -183,6 +183,20 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .bg-charcoal,
+  .bg-graphite,
+  .liquid-glass,
+  .liquid-glass-pill {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .liquid-glass,
+  .card-3d {
+    will-change: auto;
   }
 }
 
