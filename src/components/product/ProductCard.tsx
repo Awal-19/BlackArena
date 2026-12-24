@@ -39,16 +39,18 @@ export function ProductCard({
       data-tilt-3d
       className="group flex flex-col bg-charcoal border border-borderline hover:border-gold/60 card-3d rounded-2xl overflow-hidden"
     >
-      <div className="relative aspect-[4/5] w-full bg-graphite overflow-hidden">
+      <div className="relative aspect-[4/5] w-full bg-graphite overflow-hidden p-3 sm:p-4">
         {primaryImage ? (
-          <Image
-            src={primaryImage}
-            alt={primaryAlt}
-            fill
-            priority={priority}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
-          />
+          <div className="relative w-full h-full">
+            <Image
+              src={primaryImage}
+              alt={primaryAlt}
+              fill
+              priority={priority}
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-contain object-center group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
         ) : (
           <div className="w-full h-full flex items-center justify-center text-xs text-ash">
             BLACKARENA

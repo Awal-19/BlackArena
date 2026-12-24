@@ -284,16 +284,18 @@ export function ProductDetailClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         {/* Image Gallery */}
         <div className="lg:col-span-7 space-y-3">
-          <div className="relative aspect-[4/5] w-full bg-charcoal border border-borderline overflow-hidden">
+          <div className="relative aspect-[4/5] w-full bg-charcoal border border-borderline overflow-hidden p-4 sm:p-6">
             {currentImage?.url ? (
-              <Image
-                src={currentImage.url}
-                alt={currentImage.alt || product.name}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 55vw"
-                className="object-cover"
-              />
+              <div className="relative w-full h-full">
+                <Image
+                  src={currentImage.url}
+                  alt={currentImage.alt || product.name}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 55vw"
+                  className="object-contain object-center"
+                />
+              </div>
             ) : (
               <div className="w-full h-full flex items-center justify-center text-ash">
                 BLACKARENA
