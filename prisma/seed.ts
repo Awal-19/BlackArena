@@ -331,10 +331,34 @@ const SEED_PRODUCTS: SeedProduct[] = [
       25000
     ),
   },
+  {
+    name: "Ringer Tee (White / Green)",
+    slug: "ringer-tee-white-green",
+    description:
+      "Contrast forest-green collar and sleeve-trim white ringer tee with bold Black Arena street graphic.",
+    category: "tees",
+    basePricePesewas: 25000, // GH₵250
+    isFeatured: true,
+    isNewArrival: false,
+    images: [
+      {
+        url: "/products/ringer-tee/white-green-front.jpg",
+        publicId: "products/ringer-tee/white-green-front",
+        alt: "Ringer Tee, white / green trim, front",
+        design: "White / Green trim",
+        view: "front",
+      },
+    ],
+    variants: buildVariants(
+      "RINGWG",
+      [{ code: "WGR", design: "White / Green trim", colorHex: "#10B981" }],
+      25000
+    ),
+  },
 ];
 
 async function main() {
-  console.log("Seeding Black Arena catalog (10 products) + store settings...");
+  console.log("Seeding Black Arena catalog (11 products) + store settings...");
 
   // Default configurable store settings
   const defaultSettings: Record<string, string> = {
@@ -429,7 +453,7 @@ async function main() {
     }
   }
 
-  console.log("Seed complete: 10 Black Arena products & store settings ready.");
+  console.log("Seed complete: 11 Black Arena products & store settings ready.");
 }
 
 main()

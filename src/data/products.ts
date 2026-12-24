@@ -363,6 +363,32 @@ export const PRODUCTS: StaticProduct[] = [
       25000
     ),
   },
+  {
+    id: "prod-ringer-tee-white-green",
+    name: "Ringer Tee (White / Green)",
+    slug: "ringer-tee-white-green",
+    description:
+      "Contrast forest-green collar and sleeve-trim white ringer tee with bold Black Arena street graphic.",
+    category: "tees",
+    basePricePesewas: 25000,
+    isFeatured: true,
+    isNewArrival: false,
+    images: [
+      {
+        url: "/products/ringer-tee/white-green-front.jpg",
+        publicId: "products/ringer-tee/white-green-front",
+        alt: "Ringer Tee, white / green trim, front",
+        design: "White / Green trim",
+        view: "front",
+      },
+    ],
+    variants: buildVariants(
+      "prod-ringer-tee-white-green",
+      "RINGWG",
+      [{ code: "WGR", design: "White / Green trim", colorHex: "#10B981" }],
+      25000
+    ),
+  },
 ];
 
 export function toProductCardData(p: StaticProduct): ProductCardData {

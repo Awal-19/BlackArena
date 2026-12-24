@@ -35,9 +35,9 @@ describe("Static BlackArena Catalog & Categories", () => {
     }
   });
 
-  it("includes all 10 products in the main shop grid", () => {
+  it("includes all 11 products in the main shop grid", () => {
     const all = filterProducts({});
     expect(all).toHaveLength(PRODUCTS.length);
-    expect(all).toHaveLength(10);
+    expect(all).toHaveLength(11);
   });
 });
