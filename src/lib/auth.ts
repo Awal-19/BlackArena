@@ -28,8 +28,15 @@ export async function verifyAdminCredentials(
     .trim()
     .replace(/^["']|["']$/g, "");
 
-  if (!expectedEmail || !passwordHash) {
-    console.error("Admin login error: ADMIN_EMAIL or ADMIN_PASSWORD_HASH is missing.");
+  const validBcryptFormat = /^\$2[aby]\$\d{2}\$.{53}$/.test(passwordHash);
+
+  if (!expectedEmail || !passwordHash || !validBcryptFormat) {
+    console.warn("[admin-auth] Invalid or missing admin env configuration", {
+      hasAdminEmail: Boolean(expectedEmail),
+      hasPasswordHash: Boolean(passwordHash),
+      validBcryptFormat,
+      hashLength: passwordHash.length,
+    });
     return false;
   }
 
@@ -44,6 +51,14 @@ export async function verifyAdminCredentials(
   const passwordMatch = await bcrypt
     .compare(password, passwordHash)
     .catch(() => false);
+
+  if (!emailMatch || !passwordMatch) {
+    console.warn("[admin-auth] Admin login rejected", {
+      emailMatch,
+      passwordMatch,
+      validBcryptFormat,
+    });
+  }
 
   return emailMatch && passwordMatch;
 }
