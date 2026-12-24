@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Plus, Trash2, Upload } from "lucide-react";
+import { Plus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { CATEGORIES, PRODUCT_SIZES, type ProductSizeKey } from "@/lib/constants";
 
 export interface EditableImage {
@@ -74,7 +74,22 @@ export function ProductFormEditor({
 
   const [images, setImages] = useState<EditableImage[]>(initial?.images ?? []);
   const [manualImageUrl, setManualImageUrl] = useState("");
+  const [showUrlInput, setShowUrlInput] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [stagedUploads, setStagedUploads] = useState<
+    Array<{
+      id: string;
+      file: File;
+      previewUrl: string;
+      status: "pending" | "uploading" | "error";
+      error?: string;
+    }>
+  >([]);
+  const [uploadProgress, setUploadProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const [uploadSummary, setUploadSummary] = useState<string | null>(null);
 
   const [variants, setVariants] = useState<EditableVariant[]>(
     initial?.variants ?? [
@@ -109,39 +124,122 @@ export function ProductFormEditor({
     }
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+
+    setError(null);
+    setUploadSummary(null);
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    const maxBytes = 5 * 1024 * 1024;
+    const rejected: string[] = [];
+    const nextStaged: Array<{
+      id: string;
+      file: File;
+      previewUrl: string;
+      status: "pending" | "uploading" | "error";
+    }> = [];
+
+    for (const file of files) {
+      if (!allowedTypes.has(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+        rejected.push(`${file.name} (unsupported format)`);
+        continue;
+      }
+      if (file.size > maxBytes) {
+        rejected.push(`${file.name} (exceeds 5 MB)`);
+        continue;
+      }
+      nextStaged.push({
+        id: `${file.name}-${file.size}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        file,
+        previewUrl: URL.createObjectURL(file),
+        status: "pending",
+      });
+    }
+
+    if (rejected.length > 0) {
+      setError(`Skipped invalid file(s): ${rejected.join(", ")}. Only JPG, JPEG, PNG, and WEBP up to 5 MB are allowed.`);
+    }
+    if (nextStaged.length > 0) {
+      setStagedUploads((prev) => [...prev, ...nextStaged]);
+    }
+    e.target.value = "";
+  };
+
+  const removeStagedUpload = (id: string) => {
+    setStagedUploads((prev) => {
+      const target = prev.find((item) => item.id === id);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((item) => item.id !== id);
+    });
+  };
+
+  const uploadStagedItems = async (targetIds?: string[]) => {
+    const queue = stagedUploads.filter((item) =>
+      targetIds ? targetIds.includes(item.id) : item.status !== "uploading"
+    );
+    if (queue.length === 0) return;
 
     setUploading(true);
     setError(null);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
+    setUploadSummary(null);
+    setUploadProgress({ done: 0, total: queue.length });
 
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: fd,
-      });
-      const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.data?.url) {
-        throw new Error(json?.error?.message || "Image upload failed.");
+    let successCount = 0;
+    let failCount = 0;
+
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
+      setStagedUploads((prev) =>
+        prev.map((s) =>
+          s.id === item.id ? { ...s, status: "uploading", error: undefined } : s
+        )
+      );
+
+      try {
+        const fd = new FormData();
+        fd.append("file", item.file);
+
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          body: fd,
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.data?.url) {
+          throw new Error(json?.error?.message || "Image upload failed.");
+        }
+
+        setImages((prev) => [
+          ...prev,
+          {
+            url: json.data.url,
+            publicId: json.data.publicId || "",
+            alt: name || "BlackArena product image",
+            design: "",
+          },
+        ]);
+        URL.revokeObjectURL(item.previewUrl);
+        setStagedUploads((prev) => prev.filter((s) => s.id !== item.id));
+        successCount++;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Upload failed.";
+        setStagedUploads((prev) =>
+          prev.map((s) =>
+            s.id === item.id ? { ...s, status: "error", error: msg } : s
+          )
+        );
+        failCount++;
+      } finally {
+        setUploadProgress({ done: i + 1, total: queue.length });
       }
+    }
 
-      setImages((prev) => [
-        ...prev,
-        {
-          url: json.data.url,
-          publicId: json.data.publicId || "",
-          alt: name || "BlackArena product image",
-          design: "",
-        },
-      ]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed.");
-    } finally {
-      setUploading(false);
-      e.target.value = "";
+    setUploading(false);
+    setUploadProgress(null);
+    if (successCount > 0 && failCount === 0) {
+      setUploadSummary(`Uploaded ${successCount} image${successCount > 1 ? "s" : ""} to Cloudinary. Click Save to persist on this product.`);
+    } else if (failCount > 0) {
+      setError(`${failCount} image${failCount > 1 ? "s" : ""} failed to upload. You can retry failed uploads below.`);
     }
   };
 
@@ -389,41 +487,154 @@ export function ProductFormEditor({
       </section>
 
       {/* Product Images */}
-      <section className="bg-charcoal border border-borderline p-6 space-y-4">
+      <section className="bg-charcoal border border-borderline p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderline pb-3">
-          <h2 className="font-display text-base font-bold uppercase tracking-wider">
-            Product Imagery ({images.length})
-          </h2>
+          <div>
+            <h2 className="font-display text-base font-bold uppercase tracking-wider">
+              Product Imagery ({images.length})
+            </h2>
+            <p className="text-xs text-ash mt-0.5">
+              Select JPG, JPEG, PNG, or WEBP photos directly from your phone or computer.
+            </p>
+          </div>
 
-          <label className="min-h-[40px] px-4 bg-graphite border border-gold/60 text-gold text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer hover:bg-gold hover:text-obsidian transition-colors">
-            <Upload className="w-4 h-4" />
-            {uploading ? "Uploading..." : "Upload Image File"}
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="min-h-[44px] px-4 bg-graphite border border-gold/60 text-gold text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-gold hover:text-obsidian transition-colors">
+              <Upload className="w-4 h-4" />
+              Import Files
+              <input
+                type="file"
+                multiple
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                onChange={handleFileSelect}
+                disabled={uploading}
+                className="hidden"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={() => setShowUrlInput((s) => !s)}
+              className="min-h-[44px] px-3 border border-borderline text-xs text-ash hover:text-alabaster cursor-pointer"
+            >
+              {showUrlInput ? "Hide URL" : "Paste URL"}
+            </button>
+          </div>
+        </div>
+
+        {uploadSummary && (
+          <div className="p-3 bg-emerald-500/10 border border-emerald-500/40 text-xs text-emerald-300">
+            {uploadSummary}
+          </div>
+        )}
+
+        {/* Staged Previews Before Confirming Upload */}
+        {stagedUploads.length > 0 && (
+          <div className="p-4 bg-obsidian border border-gold/40 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-gold">
+                Ready to Upload ({stagedUploads.length})
+                {uploadProgress &&
+                  ` — Uploading ${uploadProgress.done}/${uploadProgress.total}...`}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {stagedUploads.some((s) => s.status === "error") && (
+                  <button
+                    type="button"
+                    disabled={uploading}
+                    onClick={() =>
+                      uploadStagedItems(
+                        stagedUploads
+                          .filter((s) => s.status === "error")
+                          .map((s) => s.id)
+                      )
+                    }
+                    className="min-h-[40px] px-3 border border-amber-400/50 text-amber-300 text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" /> Retry Failed
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => uploadStagedItems()}
+                  className="min-h-[40px] px-4 bg-gold text-alabaster text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 hover:bg-gold-light cursor-pointer disabled:opacity-50"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  {uploading ? "Uploading..." : `Upload ${stagedUploads.length} Photo${stagedUploads.length > 1 ? "s" : ""}`}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {stagedUploads.map((item) => (
+                <div
+                  key={item.id}
+                  className="p-2 bg-charcoal border border-borderline space-y-2"
+                >
+                  <div className="relative aspect-[4/5] bg-graphite overflow-hidden p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.previewUrl}
+                      alt={item.file.name}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <p className="text-[11px] text-alabaster truncate">
+                    {item.file.name}
+                  </p>
+                  {item.status === "uploading" && (
+                    <p className="text-[11px] text-gold">Uploading...</p>
+                  )}
+                  {item.status === "error" && (
+                    <p className="text-[11px] text-red-400 line-clamp-2">
+                      {item.error || "Upload failed"}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      disabled={uploading}
+                      onClick={() => removeStagedUpload(item.id)}
+                      className="min-h-[32px] text-xs text-red-400 hover:underline inline-flex items-center gap-1"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Remove
+                    </button>
+                    {item.status === "error" && (
+                      <button
+                        type="button"
+                        disabled={uploading}
+                        onClick={() => uploadStagedItems([item.id])}
+                        className="min-h-[32px] text-xs text-gold hover:underline inline-flex items-center gap-1"
+                      >
+                        <RefreshCw className="w-3 h-3" /> Retry
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {showUrlInput && (
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif"
-              onChange={handleFileUpload}
-              disabled={uploading}
-              className="hidden"
+              type="url"
+              value={manualImageUrl}
+              onChange={(e) => setManualImageUrl(e.target.value)}
+              placeholder="Paste an existing Cloudinary / https:// image URL..."
+              className="flex-1 min-h-[44px] px-3.5 bg-obsidian border border-borderline text-sm text-alabaster focus:outline-none focus:border-gold"
             />
-          </label>
-        </div>
-
-        <div className="flex gap-2">
-          <input
-            type="url"
-            value={manualImageUrl}
-            onChange={(e) => setManualImageUrl(e.target.value)}
-            placeholder="Or paste an existing Cloudinary / https:// image URL..."
-            className="flex-1 min-h-[42px] px-3.5 bg-obsidian border border-borderline text-sm text-alabaster focus:outline-none focus:border-gold"
-          />
-          <button
-            type="button"
-            onClick={addManualImage}
-            className="px-4 bg-graphite border border-borderline text-xs font-semibold uppercase tracking-wider hover:border-gold cursor-pointer"
-          >
-            Add URL
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={addManualImage}
+              className="min-h-[44px] px-4 bg-graphite border border-borderline text-xs font-semibold uppercase tracking-wider hover:border-gold cursor-pointer"
+            >
+              Add URL
+            </button>
+          </div>
+        )}
 
         {images.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
@@ -432,13 +643,13 @@ export function ProductFormEditor({
                 key={`${img.url}-${idx}`}
                 className="p-3 bg-obsidian border border-borderline space-y-2"
               >
-                <div className="relative aspect-[4/5] bg-graphite overflow-hidden">
+                <div className="relative aspect-[4/5] bg-graphite overflow-hidden p-2">
                   <Image
                     src={img.url}
                     alt={img.alt || "Preview"}
                     fill
                     sizes="240px"
-                    className="object-cover"
+                    className="object-contain"
                   />
                 </div>
                 <input
@@ -452,14 +663,14 @@ export function ProductFormEditor({
                     )
                   }
                   placeholder="Optional design match (e.g. Obsidian Black)"
-                  className="w-full px-2.5 py-1.5 bg-charcoal border border-borderline text-xs text-alabaster"
+                  className="w-full px-2.5 py-2 bg-charcoal border border-borderline text-xs text-alabaster"
                 />
                 <button
                   type="button"
                   onClick={() =>
                     setImages((prev) => prev.filter((_, i) => i !== idx))
                   }
-                  className="text-xs text-red-400 hover:underline inline-flex items-center gap-1"
+                  className="min-h-[36px] text-xs text-red-400 hover:underline inline-flex items-center gap-1"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Remove Photo
                 </button>

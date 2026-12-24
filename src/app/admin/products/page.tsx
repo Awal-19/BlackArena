@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { Edit3, Plus } from "lucide-react";
+import { Edit3, Plus, Upload } from "lucide-react";
 import { getAdminSessionFromCookies } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatGhs } from "@/lib/pricing";
@@ -39,12 +39,20 @@ export default async function AdminProductsPage() {
             </h1>
           </div>
 
-          <Link
-            href="/admin/products/new"
-            className="min-h-[44px] px-5 bg-gold text-alabaster font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 hover:bg-gold-light"
-          >
-            <Plus className="w-4 h-4" /> Add Product
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/admin/products/import"
+              className="min-h-[44px] px-4 bg-graphite border border-borderline text-alabaster font-semibold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 hover:border-gold"
+            >
+              <Upload className="w-4 h-4 text-gold" /> Import Files
+            </Link>
+            <Link
+              href="/admin/products/new"
+              className="min-h-[44px] px-5 bg-gold text-alabaster font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 hover:bg-gold-light"
+            >
+              <Plus className="w-4 h-4" /> Add Product
+            </Link>
+          </div>
         </div>
 
         {/* Mobile Stacked Product Cards */}
