@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Prevent duplicate orders from repeated clicks / retries
-  const existingOrder = await prisma.order.findUnique({
+  const existingOrder = await prisma.order.findFirst({
     where: { idempotencyKey },
     include: { items: true },
   });

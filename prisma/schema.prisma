@@ -145,7 +145,7 @@ model Order {
   deliveryFeePesewas Int
   totalPesewas       Int
   stockNote             String?
-  idempotencyKey        String?           @unique
+  idempotencyKey        String?
   paymentStatus         String            @default("UNPAID")
   paymentReference      String?
   paymentNotes          String?
@@ -168,6 +168,7 @@ model Order {
 
   @@index([status, createdAt])
   @@index([paymentStatus, paidAt])
+  @@index([idempotencyKey])
   @@index([customerPhone])
 }
 
