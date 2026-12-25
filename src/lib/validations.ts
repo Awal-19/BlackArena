@@ -27,7 +27,14 @@ export const adminLoginSchema = z.object({
 });
 
 export const productImageSchema = z.object({
-  url: z.string().min(1, "Image URL is required."),
+  url: z
+    .string()
+    .trim()
+    .min(1, "Image URL is required.")
+    .refine(
+      (val) => val.startsWith("/") || /^https?:\/\//i.test(val),
+      "Image URL must be a relative path or http(s) URL."
+    ),
   publicId: z.string().default(""),
   alt: z.string().transform(sanitizeText).default("BlackArena product image"),
   design: z.string().transform(sanitizeText).optional().nullable(),
