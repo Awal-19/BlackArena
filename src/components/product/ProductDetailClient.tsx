@@ -17,11 +17,8 @@ import {
 import { useCart } from "@/context/CartContext";
 import { formatGhs } from "@/lib/pricing";
 import { CATEGORIES, MAX_QTY_PER_ITEM, PRODUCT_SIZES } from "@/lib/constants";
-import {
-  buildProductOrderMessage,
-  buildWhatsAppUrl,
-} from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/layout/FloatingWhatsAppButton";
+import { WhatsAppOrderCheckout } from "@/components/order/WhatsAppOrderCheckout";
 
 export interface ProductVariantView {
   id: string;
@@ -66,6 +63,7 @@ export function ProductDetailClient({
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [showDirectCheckout, setShowDirectCheckout] = useState(false);
 
   // Extract distinct designs & sizes in logical order
   const designs = useMemo(() => {
@@ -196,16 +194,7 @@ export function ProductDetailClient({
     )
       return;
 
-    const message = buildProductOrderMessage({
-      productName: product.name,
-      design: selectedVariant.design,
-      size: selectedVariant.size,
-      quantity,
-      unitPricePesewas: selectedVariant.pricePesewas,
-    });
-
-    const url = buildWhatsAppUrl(message);
-    window.open(url, "_blank", "noopener,noreferrer");
+    setShowDirectCheckout((prev) => !prev);
   };
 
   const handleAddToCart = () => {
@@ -565,6 +554,37 @@ export function ProductDetailClient({
                 </>
               )}
             </button>
+
+            {showDirectCheckout && selectedVariant && canAddToCart && (
+              <div className="p-4 bg-charcoal border border-borderline space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold uppercase tracking-wider text-gold">
+                    Complete WhatsApp Order
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowDirectCheckout(false)}
+                    className="text-xs text-ash hover:text-alabaster"
+                  >
+                    Close
+                  </button>
+                </div>
+                <WhatsAppOrderCheckout
+                  compact
+                  items={[
+                    {
+                      variantId: selectedVariant.id,
+                      productName: product.name,
+                      design: selectedVariant.design,
+                      size: selectedVariant.size,
+                      quantity,
+                      unitPricePesewas: selectedVariant.pricePesewas,
+                    },
+                  ]}
+                  buttonLabel={`Save & Order (${formatGhs(activePricePesewas * quantity)})`}
+                />
+              </div>
+            )}
 
             <p className="text-xs text-ash text-center">
               You&apos;ll confirm delivery and payment with us on WhatsApp.

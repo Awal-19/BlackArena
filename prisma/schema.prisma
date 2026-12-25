@@ -49,7 +49,10 @@ enum GhanaRegion {
 
 enum OrderStatus {
   PENDING
+  AWAITING_PAYMENT
   PAID
+  PROCESSING
+  COMPLETED
   SHIPPED
   DELIVERED
   CANCELLED
@@ -141,18 +144,30 @@ model Order {
   subtotalPesewas    Int
   deliveryFeePesewas Int
   totalPesewas       Int
-  stockNote          String?
-  paidAt             DateTime?
-  shippedAt          DateTime?
-  deliveredAt        DateTime?
-  confirmationSentAt DateTime?
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+  stockNote             String?
+  idempotencyKey        String?           @unique
+  paymentStatus         String            @default("UNPAID")
+  paymentReference      String?
+  paymentNotes          String?
+  paymentConfirmedBy    String?
+  paidAt                DateTime?
+  processingAt          DateTime?
+  completedAt           DateTime?
+  shippedAt             DateTime?
+  deliveredAt           DateTime?
+  cancelledAt           DateTime?
+  refundedAt            DateTime?
+  refundedAmountPesewas Int               @default(0)
+  confirmationSentAt    DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
 
-  items              OrderItem[]
-  payments           Payment[]
+  items                 OrderItem[]
+  payments              Payment[]
+  auditLogs             PaymentAuditLog[]
 
   @@index([status, createdAt])
+  @@index([paymentStatus, paidAt])
   @@index([customerPhone])
 }
 
@@ -199,6 +214,23 @@ model Payment {
 
   @@index([orderId])
   @@index([status])
+}
+
+model PaymentAuditLog {
+  id             String   @id @default(uuid())
+  orderId        String
+  previousStatus String
+  newStatus      String
+  paymentStatus  String
+  momoReference  String?
+  notes          String?
+  amountPesewas  Int
+  actorEmail     String
+  createdAt      DateTime @default(now())
+
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
 }
 
 model StoreSetting {

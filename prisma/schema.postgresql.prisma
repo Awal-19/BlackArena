@@ -50,7 +50,10 @@ enum GhanaRegion {
 
 enum OrderStatus {
   PENDING
+  AWAITING_PAYMENT
   PAID
+  PROCESSING
+  COMPLETED
   SHIPPED
   DELIVERED
   CANCELLED
@@ -142,18 +145,30 @@ model Order {
   subtotalPesewas    Int
   deliveryFeePesewas Int
   totalPesewas       Int
-  stockNote          String?        @db.VarChar(300)
-  paidAt             DateTime?      @db.Timestamptz(6)
-  shippedAt          DateTime?      @db.Timestamptz(6)
-  deliveredAt        DateTime?      @db.Timestamptz(6)
-  confirmationSentAt DateTime?      @db.Timestamptz(6)
-  createdAt          DateTime       @default(now()) @db.Timestamptz(6)
-  updatedAt          DateTime       @updatedAt @db.Timestamptz(6)
+  stockNote             String?           @db.VarChar(300)
+  idempotencyKey        String?           @unique @db.VarChar(80)
+  paymentStatus         String            @default("UNPAID") @db.VarChar(30)
+  paymentReference      String?           @db.VarChar(120)
+  paymentNotes          String?           @db.VarChar(500)
+  paymentConfirmedBy    String?           @db.VarChar(160)
+  paidAt                DateTime?         @db.Timestamptz(6)
+  processingAt          DateTime?         @db.Timestamptz(6)
+  completedAt           DateTime?         @db.Timestamptz(6)
+  shippedAt             DateTime?         @db.Timestamptz(6)
+  deliveredAt           DateTime?         @db.Timestamptz(6)
+  cancelledAt           DateTime?         @db.Timestamptz(6)
+  refundedAt            DateTime?         @db.Timestamptz(6)
+  refundedAmountPesewas Int               @default(0)
+  confirmationSentAt    DateTime?         @db.Timestamptz(6)
+  createdAt             DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime          @updatedAt @db.Timestamptz(6)
 
-  items              OrderItem[]
-  payments           Payment[]
+  items                 OrderItem[]
+  payments              Payment[]
+  auditLogs             PaymentAuditLog[]
 
   @@index([status, createdAt(sort: Desc)])
+  @@index([paymentStatus, paidAt(sort: Desc)])
   @@index([customerPhone])
 }
 
@@ -200,6 +215,23 @@ model Payment {
 
   @@index([orderId])
   @@index([status])
+}
+
+model PaymentAuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  orderId        String   @db.Uuid
+  previousStatus String   @db.VarChar(40)
+  newStatus      String   @db.VarChar(40)
+  paymentStatus  String   @db.VarChar(30)
+  momoReference  String?  @db.VarChar(120)
+  notes          String?  @db.VarChar(500)
+  amountPesewas  Int
+  actorEmail     String   @db.VarChar(160)
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt(sort: Desc)])
 }
 
 model StoreSetting {

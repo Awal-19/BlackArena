@@ -1,11 +1,13 @@
 import React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AlertTriangle, ArrowRight, Plus } from "lucide-react";
+import { AlertTriangle, ArrowRight, Plus, TrendingUp } from "lucide-react";
 import { getAdminSessionFromCookies } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatGhs } from "@/lib/pricing";
+import { getSalesOverviewStats } from "@/lib/sales";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminSalesReportsClient } from "@/components/admin/AdminSalesReportsClient";
 
 export const dynamic = "force-dynamic";
 
@@ -15,31 +17,23 @@ export default async function AdminDashboardPage() {
     redirect("/admin/login");
   }
 
-  const [paidAgg, toShipCount, totalOrdersCount, lowStockVariants, recentOrders] =
-    await Promise.all([
-      prisma.order.aggregate({
-        where: { status: { in: ["PAID", "SHIPPED", "DELIVERED"] } },
-        _sum: { totalPesewas: true },
-      }),
-      prisma.order.count({ where: { status: "PAID" } }),
-      prisma.order.count(),
-      prisma.productVariant.findMany({
-        where: {
-          isActive: true,
-          stock: { lte: 3 },
-          product: { isArchived: false },
-        },
-        orderBy: { stock: "asc" },
-        take: 8,
-        include: { product: { select: { id: true, name: true } } },
-      }),
-      prisma.order.findMany({
-        orderBy: { createdAt: "desc" },
-        take: 6,
-      }),
-    ]);
-
-  const totalRevenuePesewas = paidAgg._sum.totalPesewas ?? 0;
+  const [salesStats, lowStockVariants, recentOrders] = await Promise.all([
+    getSalesOverviewStats(),
+    prisma.productVariant.findMany({
+      where: {
+        isActive: true,
+        stock: { lte: 3 },
+        product: { isArchived: false },
+      },
+      orderBy: { stock: "asc" },
+      take: 8,
+      include: { product: { select: { id: true, name: true } } },
+    }),
+    prisma.order.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 6,
+    }),
+  ]);
 
   return (
     <div className="min-h-dvh bg-transparent text-alabaster">
@@ -49,58 +43,149 @@ export default async function AdminDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-gold">
-              Store Operations
+              Sales &amp; Store Operations
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">
               BlackArena Dashboard
             </h1>
           </div>
 
-          <Link
-            href="/admin/products/new"
-            className="min-h-[44px] px-6 rounded-full liquid-btn-primary text-alabaster font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-all duration-300"
-          >
-            <Plus className="w-4 h-4" /> Add New Product
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/admin/orders"
+              className="min-h-[44px] px-5 rounded-full border border-borderline bg-charcoal text-alabaster font-semibold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 hover:border-gold transition-colors"
+            >
+              Manage Orders
+            </Link>
+            <Link
+              href="/admin/products/new"
+              className="min-h-[44px] px-6 rounded-full liquid-btn-primary text-alabaster font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-all duration-300"
+            >
+              <Plus className="w-4 h-4" /> Add New Product
+            </Link>
+          </div>
         </div>
 
-        {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Sales Overview KPI Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="liquid-glass rounded-2xl p-5">
             <p className="text-xs uppercase tracking-wider text-ash">
-              Verified Paid Revenue
-            </p>
-            <p className="text-2xl font-bold text-gold mt-2">
-              {formatGhs(totalRevenuePesewas)}
-            </p>
-          </div>
-
-          <div className="liquid-glass rounded-2xl p-5">
-            <p className="text-xs uppercase tracking-wider text-ash">
-              Paid — Ready to Ship
+              Today&apos;s Confirmed Revenue
             </p>
             <p className="text-2xl font-bold text-emerald-400 mt-2">
-              {toShipCount}
+              {formatGhs(salesStats.todayConfirmedRevenuePesewas)}
+            </p>
+            <p className="text-[11px] text-ash mt-1">
+              Verified MoMo payments confirmed today
             </p>
           </div>
 
           <div className="liquid-glass rounded-2xl p-5">
             <p className="text-xs uppercase tracking-wider text-ash">
-              Total Orders
+              Total Confirmed Revenue
             </p>
-            <p className="text-2xl font-bold text-alabaster mt-2">
-              {totalOrdersCount}
+            <p className="text-2xl font-bold text-gold mt-2">
+              {formatGhs(salesStats.totalConfirmedRevenuePesewas)}
+            </p>
+            <p className="text-[11px] text-ash mt-1">
+              Excludes Pending, Awaiting Payment &amp; Cancelled
             </p>
           </div>
 
           <div className="liquid-glass rounded-2xl p-5">
             <p className="text-xs uppercase tracking-wider text-ash">
-              Low / Zero Stock Variants
+              Paid Orders
+            </p>
+            <p className="text-2xl font-bold text-emerald-400 mt-2">
+              {salesStats.paidOrdersCount}
+            </p>
+            <p className="text-[11px] text-ash mt-1">
+              Total verified paid orders
+            </p>
+          </div>
+
+          <div className="liquid-glass rounded-2xl p-5">
+            <p className="text-xs uppercase tracking-wider text-ash">
+              Pending / Awaiting Payment
             </p>
             <p className="text-2xl font-bold text-amber-400 mt-2">
-              {lowStockVariants.length}
+              {salesStats.pendingPaymentOrdersCount}
+            </p>
+            <p className="text-[11px] text-ash mt-1">
+              Not counted in revenue until verified
             </p>
           </div>
+
+          <div className="liquid-glass rounded-2xl p-5">
+            <p className="text-xs uppercase tracking-wider text-ash">
+              Completed Orders
+            </p>
+            <p className="text-2xl font-bold text-alabaster mt-2">
+              {salesStats.completedOrdersCount}
+            </p>
+            <p className="text-[11px] text-ash mt-1">
+              Processing: {salesStats.processingOrdersCount}
+            </p>
+          </div>
+
+          <div className="liquid-glass rounded-2xl p-5">
+            <p className="text-xs uppercase tracking-wider text-ash">
+              Cancelled Orders
+            </p>
+            <p className="text-2xl font-bold text-red-400 mt-2">
+              {salesStats.cancelledOrdersCount}
+            </p>
+            <p className="text-[11px] text-ash mt-1">
+              Total orders: {salesStats.totalOrdersCount}
+            </p>
+          </div>
+        </div>
+
+        {/* Sales Reports & Best-Selling Products */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7">
+            <AdminSalesReportsClient
+              dailySales={salesStats.dailySales}
+              weeklySales={salesStats.weeklySales}
+              monthlySales={salesStats.monthlySales}
+            />
+          </div>
+
+          <section className="lg:col-span-5 liquid-glass rounded-2xl p-5 sm:p-6">
+            <div className="flex items-center justify-between border-b border-borderline pb-3 mb-4">
+              <h2 className="font-display text-base font-bold uppercase tracking-wider inline-flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-gold" />
+                Best-Selling Products
+              </h2>
+            </div>
+
+            {salesStats.bestSellingProducts.length === 0 ? (
+              <p className="text-sm text-ash py-8 text-center">
+                No verified paid product sales yet.
+              </p>
+            ) : (
+              <div className="divide-y divide-borderline text-sm">
+                {salesStats.bestSellingProducts.map((p, idx) => (
+                  <div
+                    key={p.productId}
+                    className="py-2.5 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-alabaster truncate">
+                        {idx + 1}. {p.productName}
+                      </p>
+                      <p className="text-xs text-ash">
+                        {p.unitsSold} {p.unitsSold === 1 ? "unit" : "units"} sold
+                      </p>
+                    </div>
+                    <p className="font-semibold text-gold shrink-0">
+                      {formatGhs(p.revenuePesewas)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -108,7 +193,7 @@ export default async function AdminDashboardPage() {
           <section className="lg:col-span-7 liquid-glass rounded-2xl p-5 sm:p-6">
             <div className="flex items-center justify-between border-b border-borderline pb-3 mb-4">
               <h2 className="font-display text-base font-bold uppercase tracking-wider">
-                Recent Guest Orders
+                Recent Orders
               </h2>
               <Link
                 href="/admin/orders"
@@ -120,7 +205,7 @@ export default async function AdminDashboardPage() {
 
             {recentOrders.length === 0 ? (
               <p className="text-sm text-ash py-8 text-center">
-                No guest orders placed yet.
+                No orders placed yet.
               </p>
             ) : (
               <div className="divide-y divide-borderline text-sm">
@@ -129,21 +214,21 @@ export default async function AdminDashboardPage() {
                     key={o.id}
                     className="py-3 flex items-center justify-between gap-4"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-mono text-xs font-bold text-gold">
                         {o.orderNumber}
                       </p>
-                      <p className="text-alabaster font-medium">
+                      <p className="text-alabaster font-medium truncate">
                         {o.customerName} &bull;{" "}
-                        <span className="text-xs text-ash">{o.deliveryCity}</span>
+                        <span className="text-xs text-ash">{o.customerPhone}</span>
                       </p>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <p className="font-semibold">
                         {formatGhs(o.totalPesewas)}
                       </p>
                       <span className="text-[11px] uppercase tracking-wider text-ash">
-                        {o.status}
+                        {o.status.replace(/_/g, " ")}
                       </span>
                     </div>
                   </div>
@@ -207,4 +292,3 @@ export default async function AdminDashboardPage() {
     </div>
   );
 }
-

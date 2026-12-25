@@ -3,12 +3,11 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { AlertTriangle, ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { AlertTriangle, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { PRODUCTS } from "@/data/products";
 import { formatGhs } from "@/lib/pricing";
-import { buildCartOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
-import { WhatsAppIcon } from "@/components/layout/FloatingWhatsAppButton";
+import { WhatsAppOrderCheckout } from "@/components/order/WhatsAppOrderCheckout";
 
 export default function CartPage() {
   const {
@@ -16,12 +15,13 @@ export default function CartPage() {
     hydrated,
     updateQuantity,
     removeItem,
+    clearCart,
     estimatedSubtotalPesewas,
     syncFromServerValidation,
   } = useCart();
 
   const [stockNotice, setStockNotice] = useState<string | null>(null);
-  const [validating] = useState(false);
+  const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(null);
 
   // Validate localStorage cart against static product catalog on mount
   useEffect(() => {
@@ -101,10 +101,14 @@ export default function CartPage() {
         <div className="py-16 px-6 bg-charcoal border border-borderline text-center">
           <ShoppingBag className="w-12 h-12 text-ash/50 mx-auto mb-4" />
           <h2 className="font-display text-xl font-semibold text-alabaster">
-            Your shopping bag is empty
+            {placedOrderNumber
+              ? `Order ${placedOrderNumber} Saved`
+              : "Your shopping bag is empty"}
           </h2>
           <p className="text-sm text-ash mt-2 max-w-md mx-auto">
-            Browse our Accra collection to add tees, hoodies, two-piece sets, or accessories.
+            {placedOrderNumber
+              ? "Your order has been saved as Awaiting Payment. Complete your chat with us on WhatsApp and send Mobile Money only after confirming availability."
+              : "Browse our Accra collection to add tees, hoodies, two-piece sets, or accessories."}
           </p>
           <Link
             href="/shop"
@@ -249,39 +253,23 @@ export default function CartPage() {
                 </span>
               </div>
 
-              {hasOutOfStockItem ? (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full min-h-[50px] bg-graphite border border-borderline text-ash text-xs font-bold uppercase tracking-wider cursor-not-allowed"
-                >
-                  Remove Sold-Out Items to Continue
-                </button>
-              ) : (
-                <a
-                  href={buildWhatsAppUrl(
-                    buildCartOrderMessage(
-                      items.map((item) => ({
-                        productName: item.productName,
-                        design: item.design,
-                        size: item.size,
-                        quantity: item.quantity,
-                        unitPricePesewas: item.unitPricePesewas,
-                      }))
-                    )
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full min-h-[50px] px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors"
-                >
-                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                  {validating ? "Checking Stock..." : "Order all on WhatsApp"}
-                </a>
-              )}
-
-              <p className="text-xs text-ash text-center">
-                You&apos;ll confirm delivery and payment with us on WhatsApp.
-              </p>
+              <WhatsAppOrderCheckout
+                items={items.map((item) => ({
+                  variantId: item.variantId,
+                  productName: item.productName,
+                  design: item.design,
+                  size: item.size,
+                  quantity: item.quantity,
+                  unitPricePesewas: item.unitPricePesewas,
+                }))}
+                disabled={hasOutOfStockItem}
+                disabledLabel="Remove Sold-Out Items to Continue"
+                buttonLabel="Order all on WhatsApp"
+                onOrderSaved={(orderNum) => {
+                  setPlacedOrderNumber(orderNum);
+                  clearCart();
+                }}
+              />
 
               <Link
                 href="/shop"

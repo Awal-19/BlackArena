@@ -1,12 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatGhs } from "@/lib/pricing";
-import { buildCartOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { WhatsAppOrderCheckout } from "@/components/order/WhatsAppOrderCheckout";
 import { WhatsAppIcon } from "@/components/layout/FloatingWhatsAppButton";
 
 export function CartDrawer() {
@@ -16,8 +16,11 @@ export function CartDrawer() {
     closeDrawer,
     updateQuantity,
     removeItem,
+    clearCart,
     estimatedSubtotalPesewas,
   } = useCart();
+  const [showCheckoutForm, setShowCheckoutForm] = useState(false);
+  const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(null);
 
   if (!isDrawerOpen) return null;
 
@@ -58,14 +61,21 @@ export function CartDrawer() {
             <div className="h-full flex flex-col items-center justify-center text-center py-12">
               <ShoppingBag className="w-12 h-12 text-ash/50 mb-4" />
               <p className="text-base font-medium text-alabaster">
-                Your bag is empty
+                {placedOrderNumber
+                  ? `Order ${placedOrderNumber} Saved`
+                  : "Your bag is empty"}
               </p>
               <p className="text-sm text-ash mt-1 max-w-xs">
-                Explore our heavyweight Accra streetwear collection and select your size &amp; design.
+                {placedOrderNumber
+                  ? "Your order is Awaiting Payment. Complete your chat on WhatsApp and send MoMo only after confirming availability."
+                  : "Explore our heavyweight Accra streetwear collection and select your size & design."}
               </p>
               <Link
                 href="/shop"
-                onClick={closeDrawer}
+                onClick={() => {
+                  setPlacedOrderNumber(null);
+                  closeDrawer();
+                }}
                 className="mt-6 inline-flex items-center justify-center min-h-[44px] px-6 bg-gold text-alabaster font-semibold text-sm uppercase tracking-wider hover:bg-gold-light transition-colors"
               >
                 Explore Collection
@@ -169,38 +179,58 @@ export function CartDrawer() {
                 {formatGhs(estimatedSubtotalPesewas)}
               </span>
             </div>
-            <p className="text-xs text-ash">
-              You&apos;ll confirm delivery and payment with us on WhatsApp.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <Link
-                href="/cart"
-                onClick={closeDrawer}
-                className="min-h-[46px] flex items-center justify-center border border-borderline bg-charcoal text-xs font-semibold uppercase tracking-wider text-alabaster hover:border-gold transition-colors"
-              >
-                View Order List
-              </Link>
-              <a
-                href={buildWhatsAppUrl(
-                  buildCartOrderMessage(
-                    items.map((item) => ({
-                      productName: item.productName,
-                      design: item.design,
-                      size: item.size,
-                      quantity: item.quantity,
-                      unitPricePesewas: item.unitPricePesewas,
-                    }))
-                  )
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={closeDrawer}
-                className="min-h-[46px] px-3 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold uppercase tracking-wider transition-colors"
-              >
-                <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                Order all on WhatsApp
-              </a>
-            </div>
+
+            {showCheckoutForm ? (
+              <div className="space-y-2 pt-1">
+                <WhatsAppOrderCheckout
+                  compact
+                  items={items.map((item) => ({
+                    variantId: item.variantId,
+                    productName: item.productName,
+                    design: item.design,
+                    size: item.size,
+                    quantity: item.quantity,
+                    unitPricePesewas: item.unitPricePesewas,
+                  }))}
+                  buttonLabel="Confirm & Order on WhatsApp"
+                  onOrderSaved={(orderNum) => {
+                    setPlacedOrderNumber(orderNum);
+                    setShowCheckoutForm(false);
+                    clearCart();
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCheckoutForm(false)}
+                  className="w-full text-[11px] text-ash hover:text-alabaster py-1"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <>
+                <p className="text-xs text-ash">
+                  You&apos;ll confirm delivery and payment with us on WhatsApp.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <Link
+                    href="/cart"
+                    onClick={closeDrawer}
+                    className="min-h-[46px] flex items-center justify-center border border-borderline bg-charcoal text-xs font-semibold uppercase tracking-wider text-alabaster hover:border-gold transition-colors"
+                  >
+                    View Order List
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setShowCheckoutForm(true)}
+                    className="min-h-[46px] px-3 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    Order all on WhatsApp
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>

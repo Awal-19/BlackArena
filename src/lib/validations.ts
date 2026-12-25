@@ -84,8 +84,79 @@ export const adminProductSchema = z.object({
     .min(1, "Add at least one size + design variant."),
 });
 
+export const createOrderSchema = z.object({
+  customerName: z
+    .string()
+    .transform(sanitizeText)
+    .pipe(
+      z
+        .string()
+        .min(2, "Please enter your full name.")
+        .max(120, "Name is too long.")
+    ),
+  customerPhone: z
+    .string()
+    .transform((s) => s.replace(/[\s\-().]/g, "").trim())
+    .pipe(
+      z
+        .string()
+        .min(9, "Enter a valid phone number.")
+        .max(20, "Phone number is too long.")
+    ),
+  idempotencyKey: z
+    .string()
+    .trim()
+    .min(8, "Order request token is required.")
+    .max(80),
+  deliveryNotes: z
+    .string()
+    .transform(sanitizeMultilineText)
+    .pipe(z.string().max(300))
+    .optional()
+    .nullable(),
+  items: z
+    .array(cartItemSchema)
+    .min(1, "Your order must include at least one item.")
+    .max(50, "Too many distinct items in order."),
+});
+
+export const confirmPaymentSchema = z.object({
+  momoReference: z
+    .string()
+    .transform(sanitizeText)
+    .pipe(
+      z
+        .string()
+        .min(3, "Enter the Mobile Money transaction reference.")
+        .max(120, "Reference is too long.")
+    ),
+  paymentNotes: z
+    .string()
+    .transform(sanitizeMultilineText)
+    .pipe(z.string().max(500))
+    .optional()
+    .default(""),
+  momoNetwork: z.enum(["MTN", "TELECEL", "AT"]).optional().nullable(),
+});
+
 export const adminOrderUpdateSchema = z.object({
-  status: z.enum(["PENDING", "PAID", "SHIPPED", "DELIVERED", "CANCELLED", "EXPIRED"]),
-  notifyCustomer: z.boolean().default(true),
+  status: z.enum([
+    "PENDING",
+    "AWAITING_PAYMENT",
+    "PAID",
+    "PROCESSING",
+    "COMPLETED",
+    "SHIPPED",
+    "DELIVERED",
+    "CANCELLED",
+    "EXPIRED",
+  ]),
+  notifyCustomer: z.boolean().default(false),
+  notes: z
+    .string()
+    .transform(sanitizeMultilineText)
+    .pipe(z.string().max(500))
+    .optional(),
+  markRefunded: z.boolean().optional().default(false),
 });
 
